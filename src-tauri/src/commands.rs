@@ -1,0 +1,93 @@
+use crate::media::{self, ControlAction, SessionInfo, SourceMode, TrackInfo};
+use crate::state::AppState;
+use crate::tray;
+use tauri::{AppHandle, Emitter, State};
+
+#[tauri::command]
+pub async fn get_track(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<TrackInfo>, String> {
+    let mode = state.source_mode();
+    let (track, sessions) = tauri::async_runtime::spawn_blocking(move || {
+        let track = media::get_track(&mode);
+        let sessions = media::get_sessions().unwrap_or_default();
+        (track, sessions)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {e}"))?;
+
+    if state.update_sessions(sessions) {
+        tray::refresh_menu(&app);
+    }
+
+    track
+}
+
+#[tauri::command]
+pub async fn get_sessions(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Vec<SessionInfo>, String> {
+    let sessions = tauri::async_runtime::spawn_blocking(media::get_sessions)
+        .await
+        .map_err(|e| format!("Task join error: {e}"))??;
+
+    if state.update_sessions(sessions.clone()) {
+        tray::refresh_menu(&app);
+    }
+
+    Ok(sessions)
+}
+
+#[tauri::command]
+pub fn set_source_mode(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    mode: SourceMode,
+) -> Result<(), String> {
+    state.set_source_mode(mode.clone())?;
+    let _ = app.emit("source-mode-changed", mode);
+    tray::refresh_menu(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn toggle_play(state: State<'_, AppState>) -> Result<bool, String> {
+    let mode = state.source_mode();
+    tauri::async_runtime::spawn_blocking(move || {
+        media::send_control(&mode, ControlAction::TogglePlay)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {e}"))?
+}
+
+#[tauri::command]
+pub async fn next_track(state: State<'_, AppState>) -> Result<bool, String> {
+    let mode = state.source_mode();
+    tauri::async_runtime::spawn_blocking(move || {
+        media::send_control(&mode, ControlAction::NextTrack)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {e}"))?
+}
+
+#[tauri::command]
+pub async fn prev_track(state: State<'_, AppState>) -> Result<bool, String> {
+    let mode = state.source_mode();
+    tauri::async_runtime::spawn_blocking(move || {
+        media::send_control(&mode, ControlAction::PrevTrack)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {e}"))?
+}
+
+#[tauri::command]
+pub async fn seek_to(state: State<'_, AppState>, position_ms: u64) -> Result<bool, String> {
+    let mode = state.source_mode();
+    tauri::async_runtime::spawn_blocking(move || {
+        media::send_control(&mode, ControlAction::SeekTo(position_ms))
+    })
+    .await
+    .map_err(|e| format!("Task join error: {e}"))?
+}

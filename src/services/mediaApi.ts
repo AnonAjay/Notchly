@@ -1,0 +1,54 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { SessionInfo, SourceMode, TrackInfo } from "../types/media";
+import { isTauriRuntime } from "../utils/isTauri";
+
+/**
+ * Typed wrapper around all Tauri IPC commands and events for media control.
+ * Centralizes backend communication so hooks/components stay transport-agnostic.
+ */
+export const mediaApi = {
+  async getTrack(): Promise<TrackInfo | null> {
+    if (!isTauriRuntime()) return null;
+    return invoke<TrackInfo | null>("get_track");
+  },
+
+  async getSessions(): Promise<SessionInfo[]> {
+    if (!isTauriRuntime()) return [];
+    return invoke<SessionInfo[]>("get_sessions");
+  },
+
+  async setSourceMode(mode: SourceMode): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await invoke("set_source_mode", { mode });
+  },
+
+  async togglePlay(): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invoke<boolean>("toggle_play");
+  },
+
+  async nextTrack(): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invoke<boolean>("next_track");
+  },
+
+  async prevTrack(): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invoke<boolean>("prev_track");
+  },
+
+  async seekTo(positionMs: number): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invoke<boolean>("seek_to", { positionMs });
+  },
+
+  onSourceModeChanged(
+    handler: (mode: SourceMode) => void
+  ): Promise<UnlistenFn | undefined> {
+    if (!isTauriRuntime()) return Promise.resolve(undefined);
+    return listen<SourceMode>("source-mode-changed", (event) => {
+      handler(event.payload);
+    });
+  },
+};

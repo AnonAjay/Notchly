@@ -5,7 +5,6 @@ export function App() {
   const {
     track,
     positionMs,
-    sourceMode,
     togglePlay,
     nextTrack,
     prevTrack,
@@ -17,7 +16,6 @@ export function App() {
       <MediaCard
         track={track}
         positionMs={positionMs}
-        isLocked={sourceMode.mode === "locked"}
         onTogglePlay={() => void togglePlay()}
         onNext={() => void nextTrack()}
         onPrev={() => void prevTrack()}

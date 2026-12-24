@@ -64,17 +64,38 @@ xattr -cr /Applications/nowbar.app
 ├── .github/workflows/release.yml   # Windows + macOS (arm64/x64) release pipeline
 ├── src/
 │   ├── components/
+│   │   ├── AlbumArtwork.tsx        # Thumbnail with graceful disc/note fallbacks
+│   │   ├── AmbientGlow.tsx         # Blurred CSS radial glow behind the card
+│   │   ├── EqualizerBars.tsx       # Resting live waveform / paused label
 │   │   ├── MarqueeText.tsx         # Overflow-aware horizontal text marquee
-│   │   └── MediaCard.tsx           # Frosted-glass overlay, controls & seek bar
+│   │   ├── MediaCard.tsx           # Composition shell for the floating bar
+│   │   ├── PlaybackControls.tsx    # Hover-reveal prev / play-pause / next buttons
+│   │   ├── ProgressBar.tsx         # Interactive seek bar & hover timestamp
+│   │   └── TrackInfoDisplay.tsx    # Title + artist marquee / idle prompt
 │   ├── hooks/
-│   │   └── useMediaSession.ts      # 1000ms OS polling + 200ms interpolation hook
-│   ├── types/media.ts
+│   │   ├── useMediaSession.ts      # OS polling, tray sync & control actions
+│   │   └── usePlaybackProgress.ts  # 200ms anchor-based progress interpolation
+│   ├── services/
+│   │   └── mediaApi.ts             # Typed Tauri IPC command/event wrappers
+│   ├── types/media.ts              # Shared TrackInfo, SessionInfo, SourceMode types
+│   ├── utils/
+│   │   ├── formatTime.ts           # M:SS timestamp formatter
+│   │   └── isTauri.ts              # Runtime WebView detection guard
 │   └── App.tsx
 └── src-tauri/
     ├── capabilities/default.json   # Tauri v2 window dragging & tray permissions
     ├── tauri.conf.json             # Frameless transparent always-on-top config
     └── src/
-        ├── lib.rs                  # Tauri commands & system tray menu
-        ├── main.rs
-        └── media.rs                # Cross-platform OS media backend
+        ├── lib.rs                  # App bootstrap wiring state, tray, and commands
+        ├── main.rs                 # Binary entry point
+        ├── state.rs                # Shared thread-safe AppState helpers
+        ├── commands.rs             # #[tauri::command] IPC handlers
+        ├── tray.rs                 # System tray icon, menu builder & events
+        └── media/
+            ├── mod.rs              # Platform dispatch & public re-exports
+            ├── types.rs            # TrackInfo, SessionInfo, SourceMode, ControlAction
+            ├── app_names.rs        # Friendly app labels & player/browser classifiers
+            ├── windows.rs          # WinRT SMTC backend
+            ├── macos.rs            # osascript AppleScript backend
+            └── stub.rs             # Fallback stub for unsupported platforms
 ```
