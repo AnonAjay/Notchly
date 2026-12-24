@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+:root {
+  --glow-primary: rgba(99, 102, 241, 0.55);
+  --glow-secondary: rgba(56, 189, 248, 0.42);
+  --accent-color: rgb(224, 231, 255);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes nowbar-marquee {
+  0%,
+  18% {
+    transform: translateX(0);
+  }
+  82%,
+  100% {
+    transform: translateX(var(--marquee-distance, 0px));
+  }
+}
+
+.marquee-track {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.marquee-track.is-overflowing {
+  animation: nowbar-marquee var(--marquee-duration, 9s) ease-in-out infinite alternate;
+}
+
+.marquee-track.is-overflowing:hover {
+  animation-play-state: paused;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 4%,
+    black 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 4%,
+    black 90%,
+    transparent 100%
+  );
+}
+
+@keyframes nowbar-eq {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: nowbar-eq 1.1s ease-in-out infinite;
+}
+
+@keyframes nowbar-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.52;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.015);
+  }
+}
+
+.ambient-glow-playing {
+  animation: nowbar-glow-pulse 5.2s ease-in-out infinite;
+}
