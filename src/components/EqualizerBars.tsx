@@ -10,10 +10,7 @@ const BAR_OPACITY_CLASSES = ["bg-white/70", "bg-white/85", "bg-white/60"];
  */
 export function EqualizerBars({ isPlaying }: EqualizerBarsProps) {
   return (
-    <div
-      data-tauri-drag-region
-      className="absolute inset-0 flex items-center justify-end gap-2 pr-1 opacity-100 group-hover:opacity-0 group-focus-within:opacity-0 transition-opacity duration-200 pointer-events-none"
-    >
+    <div className="absolute inset-0 flex items-center justify-end gap-2 pr-1 opacity-100 group-hover:opacity-0 group-focus-within:opacity-0 transition-opacity duration-200 pointer-events-none">
       {isPlaying ? (
         <div className="flex items-end gap-[2.5px] h-3.5">
           {BAR_DELAYS_MS.map((delay, i) => (

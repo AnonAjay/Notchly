@@ -1,5 +1,6 @@
 use crate::media::{SessionInfo, SourceMode};
 use crate::state::AppState;
+use crate::window;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager};
@@ -95,13 +96,15 @@ pub fn refresh_menu(app: &AppHandle) {
 }
 
 fn toggle_window_visibility(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
-        let visible = window.is_visible().unwrap_or(true);
+    if let Some(win) = app.get_webview_window("main") {
+        let visible = win.is_visible().unwrap_or(true);
         if visible {
-            let _ = window.hide();
+            let _ = win.hide();
         } else {
-            let _ = window.show();
-            let _ = window.set_focus();
+            let _ = win.show();
+            let always_on_top = app.state::<AppState>().always_on_top();
+            window::enforce_overlay_state(&win, always_on_top);
+            let _ = win.set_focus();
         }
     }
     refresh_menu(app);
@@ -112,9 +115,7 @@ fn handle_menu_event(app: &AppHandle, id: &str) {
         MENU_TOGGLE_VISIBILITY => toggle_window_visibility(app),
         MENU_PIN_ON_TOP => {
             let next = app.state::<AppState>().toggle_always_on_top();
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.set_always_on_top(next);
-            }
+            window::apply_to_main(app, next);
             refresh_menu(app);
         }
         MENU_SOURCE_AUTO => {

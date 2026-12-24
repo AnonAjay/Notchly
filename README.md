@@ -91,6 +91,7 @@ xattr -cr /Applications/nowbar.app
         ├── state.rs                # Shared thread-safe AppState helpers
         ├── commands.rs             # #[tauri::command] IPC handlers
         ├── tray.rs                 # System tray icon, menu builder & events
+        ├── window.rs               # Fixed top-center positioning & always-on-top lock
         └── media/
             ├── mod.rs              # Platform dispatch & public re-exports
             ├── types.rs            # TrackInfo, SessionInfo, SourceMode, ControlAction

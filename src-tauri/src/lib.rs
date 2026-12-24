@@ -2,6 +2,7 @@ mod commands;
 mod media;
 mod state;
 mod tray;
+mod window;
 
 use state::AppState;
 
@@ -10,6 +11,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(AppState::default())
         .setup(|app| {
+            window::setup(app.handle());
             tray::setup(app.handle())?;
             Ok(())
         })

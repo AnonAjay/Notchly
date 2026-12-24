@@ -21,12 +21,12 @@
         "transparent": true,
         "alwaysOnTop": true,
         "resizable": false,
+        "minimizable": false,
+        "maximizable": false,
         "visibleOnAllWorkspaces": true,
         "skipTaskbar": true,
         "shadow": false,
-        "center": false,
-        "x": 40,
-        "y": 40
+        "center": false
       }
     ],
     "security": {

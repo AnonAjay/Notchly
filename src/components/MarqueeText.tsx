@@ -36,12 +36,10 @@ export function MarqueeText({ text, className = "" }: MarqueeTextProps) {
   return (
     <div
       ref={containerRef}
-      data-tauri-drag-region
       className={`overflow-hidden w-full ${isOverflowing ? "marquee-mask" : ""} ${className}`}
     >
       <span
         ref={textRef}
-        data-tauri-drag-region
         className={`marquee-track ${isOverflowing ? "is-overflowing" : "truncate block"}`}
         style={
           isOverflowing

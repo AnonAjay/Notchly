@@ -98,10 +98,7 @@ export function ProgressBar({
       </div>
 
       {canSeek && (
-        <span
-          data-tauri-drag-region
-          className="hidden group-hover:inline text-[9.5px] leading-none tabular-nums text-white/42 shrink-0"
-        >
+        <span className="hidden group-hover:inline text-[9.5px] leading-none tabular-nums text-white/42 shrink-0">
           {formatTime(displayPosMs)} / {formatTime(durationMs)}
         </span>
       )}
