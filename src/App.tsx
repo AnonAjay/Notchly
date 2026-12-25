@@ -73,24 +73,29 @@ export function App() {
     return () => window.removeEventListener("resize", updateWidth);
   }, []);
 
-  // Report the active element's logical hitbox to Rust so everything else stays click-through.
+  // Report the active element's unscaled logical hitbox centered in the overlay window
+  // so click-through stays exact even mid-transition.
   const syncHitbox = useCallback(() => {
     const el = activeHitRef.current;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
+    const rawW = el.offsetWidth;
+    const rawH = el.offsetHeight;
+    if (rawW <= 0 || rawH <= 0) return;
+
     if (!isExpanded && hasMedia) {
-      setNotchWidth(Math.max(48, Math.round(rect.width)));
+      setNotchWidth(Math.max(48, Math.round(rawW)));
     }
     const padX = isExpanded ? -16 : -6;
     const padBottom = isExpanded ? 8 : 6;
-    const nextWidth = Math.max(48, rect.width + padX * 2);
+    const left = (windowWidth - rawW) / 2;
+    const nextWidth = Math.max(48, rawW + padX * 2);
     void mediaApi.setHitbox({
-      x: Math.max(0, rect.left - padX),
+      x: Math.max(0, left - padX),
       y: 0,
       width: nextWidth,
-      height: rect.height + padBottom,
+      height: rawH + padBottom,
     });
-  }, [hasMedia, isExpanded]);
+  }, [hasMedia, isExpanded, windowWidth]);
 
   useLayoutEffect(() => {
     syncHitbox();
@@ -126,86 +131,92 @@ export function App() {
   const maxWingPx = Math.max(40, (windowWidth - notchWidth) / 2);
 
   return (
-    <main className="w-screen h-screen bg-transparent overflow-hidden flex items-start justify-center">
-      {/* Collapsed minibar (locked in): sleek straight FFT wings + liquid-dip notch */}
-      <div
-        className={`relative flex items-start justify-center origin-top transition-all ${
-          isExpanded
-            ? "duration-180 ease-in opacity-0 scale-90 -translate-y-2 pointer-events-none absolute top-0"
-            : "duration-280 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 scale-100 translate-y-0"
-        }`}
-      >
-        <ReactiveWingBar
-          side="left"
-          active={showWings}
-          level={wingLengthDrive}
-          glowIntensity={glowIntensity}
-          color={activeBrand.color}
-          glow={activeBrand.glow}
-          maxWingPx={maxWingPx}
-        />
-
+    <main className="relative w-screen h-screen bg-transparent overflow-hidden">
+      {/* Collapsed minibar (locked in): permanently anchored top-center */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
         <div
-          ref={!isExpanded ? activeHitRef : undefined}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          className="shrink-0 flex items-start justify-center"
+          className={`relative flex items-start justify-center origin-top transition-all ${
+            isExpanded
+              ? "duration-180 ease-in opacity-0 scale-90 -translate-y-2 pointer-events-none"
+              : "duration-280 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 scale-100 translate-y-0"
+          }`}
         >
-          <CollapsedNotch
-            hasMedia={hasMedia}
-            showOutline={showWings}
-            outlineColor={activeBrand.color}
-            outlineGlow={activeBrand.glow}
+          <ReactiveWingBar
+            side="left"
+            active={showWings}
+            level={wingLengthDrive}
             glowIntensity={glowIntensity}
-            sessions={sessions}
-            activeTrack={track}
-            lockedSourceId={lockedSourceId}
-            onSelectSource={handleSelectSource}
+            color={activeBrand.color}
+            glow={activeBrand.glow}
+            maxWingPx={maxWingPx}
+          />
+
+          <div
+            ref={!isExpanded ? activeHitRef : undefined}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            className={`shrink-0 flex items-start justify-center ${
+              isExpanded ? "pointer-events-none" : "pointer-events-auto"
+            }`}
+          >
+            <CollapsedNotch
+              hasMedia={hasMedia}
+              showOutline={showWings}
+              outlineColor={activeBrand.color}
+              outlineGlow={activeBrand.glow}
+              glowIntensity={glowIntensity}
+              sessions={sessions}
+              activeTrack={track}
+              lockedSourceId={lockedSourceId}
+              onSelectSource={handleSelectSource}
+            />
+          </div>
+
+          <ReactiveWingBar
+            side="right"
+            active={showWings}
+            level={wingLengthDrive}
+            glowIntensity={glowIntensity}
+            color={activeBrand.color}
+            glow={activeBrand.glow}
+            maxWingPx={maxWingPx}
           />
         </div>
-
-        <ReactiveWingBar
-          side="right"
-          active={showWings}
-          level={wingLengthDrive}
-          glowIntensity={glowIntensity}
-          color={activeBrand.color}
-          glow={activeBrand.glow}
-          maxWingPx={maxWingPx}
-        />
       </div>
 
-      {/* Expanded drawer: PlayStation-grade liquid unfold + staggered reveal */}
-      <div
-        ref={isExpanded ? activeHitRef : undefined}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        className={`origin-top transition-all ${
-          isExpanded
-            ? "duration-340 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 scale-y-100 scale-x-100 translate-y-0 pointer-events-auto"
-            : "duration-210 ease-[cubic-bezier(0.4,0,1,1)] opacity-0 scale-y-35 scale-x-55 -translate-y-3 pointer-events-none absolute top-0"
-        }`}
-      >
-        <MediaCard
-          track={track}
-          positionMs={positionMs}
-          sessions={sessions}
-          lockedSourceId={lockedSourceId}
-          alwaysOnTop={alwaysOnTop}
-          isExpanded={isExpanded}
-          accentColor={drawerAccent.color}
-          accentGlow={drawerAccent.glow}
-          accentSoft={drawerAccent.soft}
-          audioBands={audioBands}
-          onSelectSource={handleSelectSource}
-          onTogglePin={handleTogglePin}
-          onCollapse={collapseNow}
-          onTogglePlay={() => void togglePlay()}
-          onNext={() => void nextTrack()}
-          onPrev={() => void prevTrack()}
-          onSeek={(ms) => void seekTo(ms)}
-          onScrubChange={setIsScrubbing}
-        />
+      {/* Expanded drawer: permanently anchored top-center with liquid unfold */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
+        <div
+          ref={isExpanded ? activeHitRef : undefined}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          className={`origin-top transition-all ${
+            isExpanded
+              ? "duration-340 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 scale-y-100 scale-x-100 translate-y-0 pointer-events-auto"
+              : "duration-210 ease-[cubic-bezier(0.4,0,1,1)] opacity-0 scale-y-35 scale-x-55 -translate-y-3 pointer-events-none"
+          }`}
+        >
+          <MediaCard
+            track={track}
+            positionMs={positionMs}
+            sessions={sessions}
+            lockedSourceId={lockedSourceId}
+            alwaysOnTop={alwaysOnTop}
+            isExpanded={isExpanded}
+            accentColor={drawerAccent.color}
+            accentGlow={drawerAccent.glow}
+            accentSoft={drawerAccent.soft}
+            audioBands={audioBands}
+            onSelectSource={handleSelectSource}
+            onTogglePin={handleTogglePin}
+            onCollapse={collapseNow}
+            onTogglePlay={() => void togglePlay()}
+            onNext={() => void nextTrack()}
+            onPrev={() => void prevTrack()}
+            onSeek={(ms) => void seekTo(ms)}
+            onScrubChange={setIsScrubbing}
+          />
+        </div>
       </div>
     </main>
   );
