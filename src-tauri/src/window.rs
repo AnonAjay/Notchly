@@ -1,6 +1,25 @@
-use tauri::{AppHandle, Manager, PhysicalPosition, WebviewWindow, WindowEvent};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow, WindowEvent};
 
-/// Computes and applies the fixed top-center screen position for the overlay window.
+const OVERLAY_HEIGHT_LOGICAL: f64 = 112.0;
+const MAX_WIDTH_FRACTION: f64 = 0.80;
+const EDGE_RESERVE_LOGICAL_PX: f64 = 320.0;
+const MIN_WIDTH_LOGICAL_PX: f64 = 360.0;
+
+/// Computes the capped overlay span so wings never overlap `- □ ×` or macOS traffic lights:
+/// `min(80% of monitor width, monitor width - 320px)`.
+fn compute_overlay_size(mon_width_px: u32, scale: f64) -> (u32, u32) {
+    let scale = scale.max(0.5);
+    let mon_w = mon_width_px as f64;
+    let eighty_pct = mon_w * MAX_WIDTH_FRACTION;
+    let reserve_cap = mon_w - (EDGE_RESERVE_LOGICAL_PX * scale);
+    let min_w = MIN_WIDTH_LOGICAL_PX * scale;
+
+    let width = eighty_pct.min(reserve_cap).max(min_w).min(mon_w).round() as u32;
+    let height = (OVERLAY_HEIGHT_LOGICAL * scale).round() as u32;
+    (width, height)
+}
+
+/// Resizes and locks the overlay flush to the top-center edge (`y = monitor.y`).
 pub fn position_top_center(window: &WebviewWindow) {
     let monitor = window
         .current_monitor()
@@ -12,15 +31,21 @@ pub fn position_top_center(window: &WebviewWindow) {
         return;
     };
 
-    let win_size = match window.outer_size() {
-        Ok(size) => size,
-        Err(_) => return,
-    };
-
     let mon_pos = monitor.position();
     let mon_size = monitor.size();
+    let scale = window.scale_factor().unwrap_or(1.0);
 
-    let target_x = mon_pos.x + ((mon_size.width as i32) - (win_size.width as i32)) / 2;
+    let (target_w, target_h) = compute_overlay_size(mon_size.width, scale);
+
+    if let Ok(current_size) = window.outer_size() {
+        if (current_size.width as i32 - target_w as i32).abs() > 1
+            || (current_size.height as i32 - target_h as i32).abs() > 1
+        {
+            let _ = window.set_size(PhysicalSize::new(target_w, target_h));
+        }
+    }
+
+    let target_x = mon_pos.x + ((mon_size.width as i32) - (target_w as i32)) / 2;
     let target_y = mon_pos.y;
 
     // Avoid redundant moves and prevent feedback loops inside WindowEvent::Moved.

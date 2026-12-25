@@ -1,4 +1,6 @@
+mod audio;
 mod commands;
+mod hit_test;
 mod media;
 mod state;
 mod tray;
@@ -13,6 +15,8 @@ pub fn run() {
         .setup(|app| {
             window::setup(app.handle());
             tray::setup(app.handle())?;
+            hit_test::start(app.handle().clone());
+            audio::start_emitter(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -23,6 +27,7 @@ pub fn run() {
             commands::next_track,
             commands::prev_track,
             commands::seek_to,
+            commands::set_hitbox,
         ])
         .run(tauri::generate_context!())
         .expect("error while running nowbar application");

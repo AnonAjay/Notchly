@@ -19,3 +19,10 @@ export interface SessionInfo {
 export type SourceMode =
   | { mode: "auto" }
   | { mode: "locked"; value: string };
+
+export interface Hitbox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}

@@ -40,9 +40,13 @@ export function useMediaSession(): MediaSessionState {
   const poll = useCallback(async () => {
     if (!isTauriRuntime()) return;
     try {
-      const next = await mediaApi.getTrack();
+      const [next, sessionList] = await Promise.all([
+        mediaApi.getTrack(),
+        mediaApi.getSessions().catch(() => null),
+      ]);
       setError(null);
       setTrack(next);
+      if (sessionList) setSessions(sessionList);
       syncFromTrack(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

@@ -1,5 +1,5 @@
 use crate::media::{self, ControlAction, SessionInfo, SourceMode, TrackInfo};
-use crate::state::AppState;
+use crate::state::{AppState, Hitbox};
 use crate::tray;
 use tauri::{AppHandle, Emitter, State};
 
@@ -90,4 +90,9 @@ pub async fn seek_to(state: State<'_, AppState>, position_ms: u64) -> Result<boo
     })
     .await
     .map_err(|e| format!("Task join error: {e}"))?
+}
+
+#[tauri::command]
+pub fn set_hitbox(state: State<'_, AppState>, hitbox: Hitbox) {
+    state.set_hitbox(hitbox);
 }

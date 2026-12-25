@@ -6,6 +6,7 @@ interface ProgressBarProps {
   durationMs: number;
   enabled: boolean;
   onSeek: (positionMs: number) => void;
+  onScrubChange?: (scrubbing: boolean) => void;
 }
 
 /**
@@ -16,6 +17,7 @@ export function ProgressBar({
   durationMs,
   enabled,
   onSeek,
+  onScrubChange,
 }: ProgressBarProps) {
   const [scrubRatio, setScrubRatio] = useState<number | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -41,6 +43,7 @@ export function ProgressBar({
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     setScrubRatio(getRatio(e.clientX));
+    onScrubChange?.(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -54,6 +57,7 @@ export function ProgressBar({
     e.stopPropagation();
     const finalRatio = getRatio(e.clientX);
     setScrubRatio(null);
+    onScrubChange?.(false);
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
@@ -73,7 +77,10 @@ export function ProgressBar({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={() => setScrubRatio(null)}
+        onPointerCancel={() => {
+          setScrubRatio(null);
+          onScrubChange?.(false);
+        }}
         className={`relative flex-1 h-2.5 flex items-center ${
           canSeek ? "cursor-pointer group/bar" : "pointer-events-none opacity-35"
         }`}

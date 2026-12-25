@@ -1,11 +1,33 @@
 use crate::media::{SessionInfo, SourceMode};
+use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
+
+/// Logical (CSS px) rectangle relative to the overlay window that accepts pointer events.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub struct Hitbox {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+impl Default for Hitbox {
+    fn default() -> Self {
+        Self {
+            x: 340.0,
+            y: 0.0,
+            width: 120.0,
+            height: 28.0,
+        }
+    }
+}
 
 /// Shared, thread-safe application state managed by Tauri.
 pub struct AppState {
     source_mode: Mutex<SourceMode>,
     always_on_top: Mutex<bool>,
     last_sessions: Mutex<Vec<SessionInfo>>,
+    hitbox: Mutex<Hitbox>,
 }
 
 impl Default for AppState {
@@ -14,6 +36,7 @@ impl Default for AppState {
             source_mode: Mutex::new(SourceMode::Auto),
             always_on_top: Mutex::new(true),
             last_sessions: Mutex::new(Vec::new()),
+            hitbox: Mutex::new(Hitbox::default()),
         }
     }
 }
@@ -60,6 +83,16 @@ impl AppState {
             true
         } else {
             false
+        }
+    }
+
+    pub fn hitbox(&self) -> Hitbox {
+        self.hitbox.lock().map(|g| *g).unwrap_or_default()
+    }
+
+    pub fn set_hitbox(&self, next: Hitbox) {
+        if let Ok(mut guard) = self.hitbox.lock() {
+            *guard = next;
         }
     }
 }

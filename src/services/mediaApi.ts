@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import type { SessionInfo, SourceMode, TrackInfo } from "../types/media";
+import type { Hitbox, SessionInfo, SourceMode, TrackInfo } from "../types/media";
 import { isTauriRuntime } from "../utils/isTauri";
 
 /**
@@ -43,11 +43,34 @@ export const mediaApi = {
     return invoke<boolean>("seek_to", { positionMs });
   },
 
+  async setHitbox(hitbox: Hitbox): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await invoke("set_hitbox", { hitbox });
+  },
+
   onSourceModeChanged(
     handler: (mode: SourceMode) => void
   ): Promise<UnlistenFn | undefined> {
     if (!isTauriRuntime()) return Promise.resolve(undefined);
     return listen<SourceMode>("source-mode-changed", (event) => {
+      handler(event.payload);
+    });
+  },
+
+  onAudioLevel(
+    handler: (level: number) => void
+  ): Promise<UnlistenFn | undefined> {
+    if (!isTauriRuntime()) return Promise.resolve(undefined);
+    return listen<number>("audio-level", (event) => {
+      handler(event.payload);
+    });
+  },
+
+  onNotchHover(
+    handler: (inside: boolean) => void
+  ): Promise<UnlistenFn | undefined> {
+    if (!isTauriRuntime()) return Promise.resolve(undefined);
+    return listen<boolean>("notch-hover", (event) => {
       handler(event.payload);
     });
   },

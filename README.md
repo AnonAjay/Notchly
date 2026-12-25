@@ -9,7 +9,12 @@ A sleek, frameless, always-on-top desktop media overlay for **Windows** and **ma
 - **Universal OS Media Control**
   - **Windows**: Uses WinRT `GlobalSystemMediaTransportControlsSessionManager` (SMTC) to control Spotify, Apple Music, browsers (YouTube, etc.), VLC, and any other SMTC-compatible app. Prioritizes actively playing sessions and dedicated music players over browsers in `Auto` mode.
   - **macOS**: Zero-dependency `osascript` backend for **Spotify** and **Apple Music** out of the box, structured cleanly with a `try_nowplaying_cli_fallback()` extension point for MediaRemote / `nowplaying-cli` browser support.
-- **Minimal Frosted-Glass UI**: Transparent, always-on-top, draggable card with album art, source badge, smart marquee scrolling, hover-reveal controls, interactive seek bar, and smooth 200ms progress interpolation.
+- **Expandable Top-Edge Notch & Reactive Wings**:
+  - Anchored flush at `0px` from the top border, spanning `min(80% of screen width, screen width - 320px)` so `- □ ×` and macOS traffic lights are never overlapped.
+  - Stays click-through everywhere except the active notch or expanded drawer via a dynamic Rust cursor hit-test loop.
+  - Shows up to **3 active app icons** (with a `+N` overflow badge when more are active; click any icon to lock/switch source).
+  - Sleek straight side lines colored by the active app expand and contract horizontally with real **WASAPI loopback** bass energy on Windows (smooth rhythmic fallback on macOS), retracting smoothly while paused or expanded.
+  - Hovering the center notch opens the flush frosted-glass drawer with album art, marquee metadata, hover-reveal controls, and interactive seek bar.
 - **System Tray Controls**: Show/Hide bar, Pin on Top toggle, dynamic `Source Mode` submenu (`Auto` or lock to any detected active app), and Quit.
 - **Ready for Dynamic Glow**: Ambient CSS radial glow behind the card driven by `--glow-primary` and `--glow-secondary` CSS custom properties.
 
