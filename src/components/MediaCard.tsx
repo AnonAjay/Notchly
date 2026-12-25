@@ -116,7 +116,7 @@ export function MediaCard({
         <path
           d={DRAWER_PATHS.stroke}
           fill="none"
-          stroke={isPlaying ? accentColor : "rgba(255, 255, 255, 0.2)"}
+          stroke={isPlaying ? accentColor : "rgba(9, 9, 11, 0.88)"}
           strokeOpacity={isPlaying ? 0.62 : 1}
           strokeWidth="1.75"
           strokeLinecap="round"

@@ -140,7 +140,6 @@ export function App() {
           active={showWings}
           level={wingLengthDrive}
           glowIntensity={glowIntensity}
-          bassPunch={audioBands.bass}
           color={activeBrand.color}
           glow={activeBrand.glow}
           maxWingPx={maxWingPx}
@@ -158,7 +157,6 @@ export function App() {
             outlineColor={activeBrand.color}
             outlineGlow={activeBrand.glow}
             glowIntensity={glowIntensity}
-            bassPunch={audioBands.bass}
             sessions={sessions}
             activeTrack={track}
             lockedSourceId={lockedSourceId}
@@ -171,7 +169,6 @@ export function App() {
           active={showWings}
           level={wingLengthDrive}
           glowIntensity={glowIntensity}
-          bassPunch={audioBands.bass}
           color={activeBrand.color}
           glow={activeBrand.glow}
           maxWingPx={maxWingPx}

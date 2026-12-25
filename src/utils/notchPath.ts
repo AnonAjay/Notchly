@@ -17,7 +17,7 @@ export function buildLiquidDipPaths(
   innerWidth: number,
   height = 28,
   flare = 28,
-  strokeWidth = 2.5
+  strokeWidth = 1.5
 ): NotchPaths {
   const half = strokeWidth / 2;
   const width = innerWidth + flare * 2;

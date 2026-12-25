@@ -5,8 +5,6 @@ interface ReactiveWingBarProps {
   level: number;
   /** Vocal/air glow intensity (`0.0..=1.0`). */
   glowIntensity: number;
-  /** Bass thickness bloom (`0.0..=1.0`). */
-  bassPunch: number;
   /** App brand hex color for the sleek straight wing line. */
   color: string;
   /** Matching soft glow rgba string. */
@@ -18,18 +16,18 @@ interface ReactiveWingBarProps {
 }
 
 const MIN_WING_PX = 40;
+const LINE_THICKNESS_PX = 1.5;
 
 /**
  * Sleek straight horizontal line flush at `y = 0` driven by real FFT bands:
  * - length tracks bass + kick energy (with vocal floor so intros stay alive)
  * - glow radius/intensity breathes with vocals/mids + highs
- * - subtle thickness bloom responds to kick hits
+ * - constant 1.5px thickness
  */
 export function ReactiveWingBar({
   active,
   level,
   glowIntensity,
-  bassPunch,
   color,
   glow,
   maxWingPx,
@@ -41,7 +39,6 @@ export function ReactiveWingBar({
     ? Math.round(MIN_WING_PX + clampedLevel * (usableMax - MIN_WING_PX))
     : 0;
 
-  const thickness = active ? 2.5 + Math.min(Math.max(bassPunch, 0), 1) * 0.75 : 2.5;
   const glowBlur = Math.round(6 + Math.min(Math.max(glowIntensity, 0), 1) * 14);
 
   return (
@@ -52,12 +49,12 @@ export function ReactiveWingBar({
       } ${active ? "opacity-100" : "opacity-0"}`}
     >
       <div
-        className={`transition-[width,height] duration-75 ease-out ${
+        className={`transition-[width] duration-75 ease-out ${
           side === "left" ? "rounded-l-full" : "rounded-r-full"
         }`}
         style={{
           width: `${wingLength}px`,
-          height: `${thickness.toFixed(2)}px`,
+          height: `${LINE_THICKNESS_PX}px`,
           backgroundColor: color,
           boxShadow: `0 1px ${glowBlur}px ${glow}`,
         }}
