@@ -1,5 +1,46 @@
-import { Disc3, Globe, Music2, PlaySquare } from "lucide-react";
+import { Music2 } from "lucide-react";
+import amazonMusicLogo from "../assets/logos/amazon-music.svg";
+import appleMusicLogo from "../assets/logos/apple-music.svg";
+import arcLogo from "../assets/logos/arc.svg";
+import braveLogo from "../assets/logos/brave.svg";
+import chromeLogo from "../assets/logos/chrome.svg";
+import deezerLogo from "../assets/logos/deezer.svg";
+import edgeLogo from "../assets/logos/edge.svg";
+import firefoxLogo from "../assets/logos/firefox.svg";
+import gaanaLogo from "../assets/logos/gaana.svg";
+import jiosaavnLogo from "../assets/logos/jiosaavn.svg";
+import operaLogo from "../assets/logos/opera.svg";
+import safariLogo from "../assets/logos/safari.svg";
+import soundcloudLogo from "../assets/logos/soundcloud.svg";
+import spotifyLogo from "../assets/logos/spotify.svg";
+import tidalLogo from "../assets/logos/tidal.svg";
+import vivaldiLogo from "../assets/logos/vivaldi.svg";
+import vlcLogo from "../assets/logos/vlc.svg";
+import youtubeLogo from "../assets/logos/youtube.svg";
+import youtubeMusicLogo from "../assets/logos/youtube-music.svg";
 import type { BrandKind } from "../utils/appBrands";
+
+const LOGO_URLS: Partial<Record<BrandKind, string>> = {
+  spotify: spotifyLogo,
+  youtube: youtubeLogo,
+  "youtube-music": youtubeMusicLogo,
+  "apple-music": appleMusicLogo,
+  jiosaavn: jiosaavnLogo,
+  gaana: gaanaLogo,
+  "amazon-music": amazonMusicLogo,
+  vlc: vlcLogo,
+  tidal: tidalLogo,
+  deezer: deezerLogo,
+  soundcloud: soundcloudLogo,
+  chrome: chromeLogo,
+  edge: edgeLogo,
+  firefox: firefoxLogo,
+  brave: braveLogo,
+  opera: operaLogo,
+  safari: safariLogo,
+  vivaldi: vivaldiLogo,
+  arc: arcLogo,
+};
 
 interface AppBrandIconProps {
   kind: BrandKind;
@@ -8,41 +49,38 @@ interface AppBrandIconProps {
 }
 
 /**
- * Compact curated vector icon representing an active media application.
+ * Renders the local vector logo from `src/assets/logos/` via CSS mask so every
+ * icon tints cleanly in brand color when active and neutral muted when inactive.
  */
 export function AppBrandIcon({ kind, color, active }: AppBrandIconProps) {
-  const style = active ? { color } : undefined;
-  const cls = "w-3 h-3 shrink-0 transition-colors duration-200";
+  const url = LOGO_URLS[kind];
 
-  if (kind === "spotify") {
+  if (!url) {
     return (
-      <svg viewBox="0 0 24 24" fill="currentColor" className={cls} style={style}>
-        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.58 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.57-1.05 8.49-.6 11.66 1.34a.75.75 0 0 1 .25 1.03Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.16-2.56-11.98-1.4a.94.94 0 0 1-.55-1.8c4.37-1.33 9.8-.68 13.51 1.6a.94.94 0 0 1 .31 1.29Zm.13-3.41c-3.88-2.3-10.28-2.52-13.98-1.39a1.12 1.12 0 1 1-.65-2.15c4.25-1.29 11.31-1.04 15.77 1.61a1.12 1.12 0 1 1-1.14 1.93Z" />
-      </svg>
+      <Music2
+        className="w-3 h-3 shrink-0 transition-colors duration-200"
+        style={active ? { color } : undefined}
+        strokeWidth={2.1}
+      />
     );
   }
 
-  if (kind === "youtube") {
-    return <PlaySquare className={cls} style={style} strokeWidth={2.2} />;
-  }
-
-  if (kind === "apple-music" || kind === "soundcloud" || kind === "deezer") {
-    return <Music2 className={cls} style={style} strokeWidth={2.2} />;
-  }
-
-  if (kind === "vlc" || kind === "tidal") {
-    return <Disc3 className={cls} style={style} strokeWidth={2.2} />;
-  }
-
-  if (
-    kind === "chrome" ||
-    kind === "edge" ||
-    kind === "firefox" ||
-    kind === "brave" ||
-    kind === "safari"
-  ) {
-    return <Globe className={cls} style={style} strokeWidth={2.1} />;
-  }
-
-  return <Music2 className={cls} style={style} strokeWidth={2.1} />;
+  return (
+    <span
+      role="img"
+      aria-label={kind}
+      className="block w-3 h-3 shrink-0 transition-colors duration-200"
+      style={{
+        backgroundColor: active ? color : "currentColor",
+        WebkitMaskImage: `url("${url}")`,
+        WebkitMaskSize: "contain",
+        WebkitMaskRepeat: "no-repeat",
+        WebkitMaskPosition: "center",
+        maskImage: `url("${url}")`,
+        maskSize: "contain",
+        maskRepeat: "no-repeat",
+        maskPosition: "center",
+      }}
+    />
+  );
 }
