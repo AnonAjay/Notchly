@@ -38,8 +38,9 @@ export function App() {
     ? resolveAppBrand(track.source_id, track.source_app, track)
     : resolveAppBrand("", "", null);
 
-  // Extract album-art dominant color for the expanded drawer, keeping brand color on the minibar.
-  const drawerAccent = useArtworkColor(
+  // Extract album-art dominant color for the collapsed minibar outline and reactive lines,
+  // falling back cleanly to the app brand color.
+  const artAccent = useArtworkColor(
     track?.artwork_url_or_base64 ?? null,
     activeBrand.color,
     activeBrand.glow
@@ -85,7 +86,7 @@ export function App() {
     if (!isExpanded && hasMedia) {
       setNotchWidth(Math.max(48, Math.round(rawW)));
     }
-    const padX = isExpanded ? -16 : -6;
+    const padX = isExpanded ? 4 : -6;
     const padBottom = isExpanded ? 8 : 6;
     const left = (windowWidth - rawW) / 2;
     const nextWidth = Math.max(48, rawW + padX * 2);
@@ -146,8 +147,8 @@ export function App() {
             active={showWings}
             level={wingLengthDrive}
             glowIntensity={glowIntensity}
-            color={activeBrand.color}
-            glow={activeBrand.glow}
+            color={artAccent.color}
+            glow={artAccent.glow}
             maxWingPx={maxWingPx}
           />
 
@@ -162,8 +163,8 @@ export function App() {
             <CollapsedNotch
               hasMedia={hasMedia}
               showOutline={showWings}
-              outlineColor={activeBrand.color}
-              outlineGlow={activeBrand.glow}
+              outlineColor={artAccent.color}
+              outlineGlow={artAccent.glow}
               glowIntensity={glowIntensity}
               sessions={sessions}
               activeTrack={track}
@@ -177,8 +178,8 @@ export function App() {
             active={showWings}
             level={wingLengthDrive}
             glowIntensity={glowIntensity}
-            color={activeBrand.color}
-            glow={activeBrand.glow}
+            color={artAccent.color}
+            glow={artAccent.glow}
             maxWingPx={maxWingPx}
           />
         </div>
@@ -203,9 +204,6 @@ export function App() {
             lockedSourceId={lockedSourceId}
             alwaysOnTop={alwaysOnTop}
             isExpanded={isExpanded}
-            accentColor={drawerAccent.color}
-            accentGlow={drawerAccent.glow}
-            accentSoft={drawerAccent.soft}
             audioBands={audioBands}
             onSelectSource={handleSelectSource}
             onTogglePin={handleTogglePin}
