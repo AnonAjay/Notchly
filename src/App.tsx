@@ -25,7 +25,9 @@ export function App() {
 
   const hasMedia = Boolean(track) || sessions.length > 0;
   const isPlaying = track?.is_playing ?? false;
-  const audioLevel = useAudioLevel(isPlaying);
+  const audioBands = useAudioLevel(isPlaying);
+  const wingLengthDrive = Math.min(1, audioBands.bass * 0.68 + audioBands.mid * 0.32);
+  const glowIntensity = Math.min(1, audioBands.mid * 0.72 + audioBands.high * 0.28);
   const { isExpanded, setHovered, setIsScrubbing } = useNotchHover(hasMedia);
 
   const lockedSourceId = sourceMode.mode === "locked" ? sourceMode.value : null;
@@ -109,7 +111,9 @@ export function App() {
         <ReactiveWingBar
           side="left"
           active={showWings}
-          level={audioLevel}
+          level={wingLengthDrive}
+          glowIntensity={glowIntensity}
+          bassPunch={audioBands.bass}
           color={activeBrand.color}
           glow={activeBrand.glow}
           maxWingPx={maxWingPx}
@@ -126,6 +130,8 @@ export function App() {
             showOutline={showWings}
             outlineColor={activeBrand.color}
             outlineGlow={activeBrand.glow}
+            glowIntensity={glowIntensity}
+            bassPunch={audioBands.bass}
             sessions={sessions}
             activeTrack={track}
             lockedSourceId={lockedSourceId}
@@ -136,7 +142,9 @@ export function App() {
         <ReactiveWingBar
           side="right"
           active={showWings}
-          level={audioLevel}
+          level={wingLengthDrive}
+          glowIntensity={glowIntensity}
+          bassPunch={audioBands.bass}
           color={activeBrand.color}
           glow={activeBrand.glow}
           maxWingPx={maxWingPx}

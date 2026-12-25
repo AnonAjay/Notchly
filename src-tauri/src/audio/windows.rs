@@ -1,3 +1,4 @@
+use super::analyzer::{AudioBands, SpectrumAnalyzer};
 use std::thread;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
@@ -18,7 +19,7 @@ const KSDATAFORMAT_SUBTYPE_IEEE_FLOAT: GUID =
 const KSDATAFORMAT_SUBTYPE_PCM: GUID = GUID::from_u128(0x00000001_0000_0010_8000_00aa00389b71);
 
 const BUFFER_DURATION_HNS: i64 = 10_000_000 / 20; // 50 ms
-const POLL_INTERVAL: Duration = Duration::from_millis(24);
+const POLL_INTERVAL: Duration = Duration::from_millis(20);
 const RETRY_DELAY: Duration = Duration::from_secs(1);
 const EMIT_EPSILON: f32 = 0.008;
 
@@ -55,68 +56,10 @@ unsafe fn detect_sample_kind(fmt: *const WAVEFORMATEX) -> SampleKind {
     SampleKind::Unsupported
 }
 
-/// Simple 1-pole low-pass filter tracking sub-bass / bass energy (~140 Hz cutoff).
-struct BassTracker {
-    alpha: f32,
-    lp: f32,
-    envelope: f32,
-}
-
-impl BassTracker {
-    fn new(sample_rate: u32) -> Self {
-        let sr = (sample_rate.max(8_000)) as f32;
-        let cutoff_hz = 140.0_f32;
-        let dt = 1.0 / sr;
-        let rc = 1.0 / (2.0 * std::f32::consts::PI * cutoff_hz);
-        let alpha = dt / (rc + dt);
-        Self {
-            alpha,
-            lp: 0.0,
-            envelope: 0.0,
-        }
-    }
-
-    fn process_block(&mut self, samples_mono: impl Iterator<Item = f32>) -> f32 {
-        let mut sum_sq = 0.0_f32;
-        let mut count = 0_u32;
-
-        for s in samples_mono {
-            self.lp += self.alpha * (s - self.lp);
-            sum_sq += self.lp * self.lp;
-            count += 1;
-        }
-
-        if count == 0 {
-            return self.envelope;
-        }
-
-        let rms = (sum_sq / count as f32).sqrt();
-        // Perceptual curve so quiet tracks still register subtle movement while loud drops hit ~1.0.
-        let target = (rms * 4.8).powf(0.75).clamp(0.0, 1.0);
-        let coeff = if target > self.envelope { 0.44 } else { 0.14 };
-        self.envelope += (target - self.envelope) * coeff;
-        if self.envelope < 0.005 {
-            self.envelope = 0.0;
-        }
-        self.envelope
-    }
-
-    fn decay_silence(&mut self) -> f32 {
-        self.envelope *= 0.80;
-        if self.envelope < 0.005 {
-            self.envelope = 0.0;
-        }
-        self.envelope
-    }
-}
-
-fn emit_if_changed(app: &AppHandle, last_emitted: &mut f32, value: f32) {
-    let clamped = value.clamp(0.0, 1.0);
-    if (clamped - *last_emitted).abs() > EMIT_EPSILON
-        || (clamped == 0.0 && *last_emitted != 0.0)
-    {
-        *last_emitted = clamped;
-        let _ = app.emit("audio-level", clamped);
+fn emit_if_changed(app: &AppHandle, last: &mut AudioBands, next: AudioBands) {
+    if next.max_delta(last) > EMIT_EPSILON || (next.is_zero() && !last.is_zero()) {
+        *last = next;
+        let _ = app.emit("audio-bands", next);
     }
 }
 
@@ -146,8 +89,13 @@ unsafe fn run_capture_session(app: &AppHandle) -> windows::core::Result<()> {
     let capture_client: IAudioCaptureClient = audio_client.GetService()?;
     audio_client.Start()?;
 
-    let mut tracker = BassTracker::new(sample_rate);
-    let mut last_emitted = -1.0_f32;
+    let mut analyzer = SpectrumAnalyzer::new(sample_rate);
+    let mut last_emitted = AudioBands {
+        bass: -1.0,
+        mid: -1.0,
+        high: -1.0,
+        level: -1.0,
+    };
 
     loop {
         let mut saw_audio = false;
@@ -164,13 +112,11 @@ unsafe fn run_capture_session(app: &AppHandle) -> windows::core::Result<()> {
                 let silent = (flags & AUDCLNT_BUFFERFLAGS_SILENT.0 as u32) != 0;
                 if !silent && !data_ptr.is_null() && block_align > 0 {
                     let frame_count = frames as usize;
-                    let level = match sample_kind {
+                    let bytes = std::slice::from_raw_parts(data_ptr, frame_count * block_align);
+
+                    match sample_kind {
                         SampleKind::Float32 => {
-                            let bytes = std::slice::from_raw_parts(
-                                data_ptr,
-                                frame_count * block_align,
-                            );
-                            tracker.process_block((0..frame_count).map(|f| {
+                            analyzer.push_samples((0..frame_count).map(|f| {
                                 let base = f * block_align;
                                 let mut acc = 0.0_f32;
                                 for ch in 0..channels {
@@ -185,14 +131,11 @@ unsafe fn run_capture_session(app: &AppHandle) -> windows::core::Result<()> {
                                     }
                                 }
                                 acc / channels as f32
-                            }))
+                            }));
+                            saw_audio = true;
                         }
                         SampleKind::Int16 => {
-                            let bytes = std::slice::from_raw_parts(
-                                data_ptr,
-                                frame_count * block_align,
-                            );
-                            tracker.process_block((0..frame_count).map(|f| {
+                            analyzer.push_samples((0..frame_count).map(|f| {
                                 let base = f * block_align;
                                 let mut acc = 0.0_f32;
                                 for ch in 0..channels {
@@ -204,12 +147,11 @@ unsafe fn run_capture_session(app: &AppHandle) -> windows::core::Result<()> {
                                     }
                                 }
                                 acc / channels as f32
-                            }))
+                            }));
+                            saw_audio = true;
                         }
-                        SampleKind::Unsupported => 0.0,
-                    };
-                    emit_if_changed(app, &mut last_emitted, level);
-                    saw_audio = true;
+                        SampleKind::Unsupported => {}
+                    }
                 }
             }
 
@@ -217,10 +159,12 @@ unsafe fn run_capture_session(app: &AppHandle) -> windows::core::Result<()> {
             packet_size = capture_client.GetNextPacketSize()?;
         }
 
-        if !saw_audio {
-            let decayed = tracker.decay_silence();
-            emit_if_changed(app, &mut last_emitted, decayed);
-        }
+        let bands = if saw_audio {
+            analyzer.analyze()
+        } else {
+            analyzer.decay_silence()
+        };
+        emit_if_changed(app, &mut last_emitted, bands);
 
         thread::sleep(POLL_INTERVAL);
     }
@@ -228,12 +172,12 @@ unsafe fn run_capture_session(app: &AppHandle) -> windows::core::Result<()> {
 
 pub fn start_emitter(app: AppHandle) {
     thread::Builder::new()
-        .name("nowbar-wasapi-loopback".to_string())
+        .name("nowbar-wasapi-fft".to_string())
         .spawn(move || unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
             loop {
                 let _ = run_capture_session(&app);
-                let _ = app.emit("audio-level", 0.0_f32);
+                let _ = app.emit("audio-bands", AudioBands::default());
                 thread::sleep(RETRY_DELAY);
             }
         })

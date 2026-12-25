@@ -1,4 +1,6 @@
 #[cfg(target_os = "windows")]
+mod analyzer;
+#[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]
 use windows as platform;
@@ -10,7 +12,7 @@ use stub as platform;
 
 use tauri::AppHandle;
 
-/// Starts background audio amplitude emission (`audio-level` events in `0.0..=1.0`).
+/// Starts background FFT spectrum emission (`audio-bands` events).
 pub fn start_emitter(app: AppHandle) {
     platform::start_emitter(app);
 }

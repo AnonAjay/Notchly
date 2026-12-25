@@ -26,3 +26,10 @@ export interface Hitbox {
   width: number;
   height: number;
 }
+
+export interface AudioBands {
+  bass: number;
+  mid: number;
+  high: number;
+  level: number;
+}

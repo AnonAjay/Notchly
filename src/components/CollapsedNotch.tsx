@@ -8,6 +8,8 @@ interface CollapsedNotchProps {
   showOutline: boolean;
   outlineColor: string;
   outlineGlow: string;
+  glowIntensity: number;
+  bassPunch: number;
   sessions: SessionInfo[];
   activeTrack: TrackInfo | null;
   lockedSourceId: string | null;
@@ -29,6 +31,8 @@ export function CollapsedNotch({
   showOutline,
   outlineColor,
   outlineGlow,
+  glowIntensity,
+  bassPunch,
   sessions,
   activeTrack,
   lockedSourceId,
@@ -56,6 +60,8 @@ export function CollapsedNotch({
     );
   }
 
+  const strokeWidth = showOutline ? 2.5 + Math.min(Math.max(bassPunch, 0), 1) * 0.75 : 2.5;
+  const glowBlur = Math.round(4 + Math.min(Math.max(glowIntensity, 0), 1) * 10);
   const paths = buildLiquidDipPaths(innerWidth, NOTCH_HEIGHT, NOTCH_FLARE, 2.5);
   const strokeColor = showOutline ? outlineColor : PAUSED_STROKE;
 
@@ -80,19 +86,19 @@ export function CollapsedNotch({
         className="pointer-events-none absolute top-0 left-0 overflow-visible"
         style={{
           filter: showOutline
-            ? `drop-shadow(0 1px 6px ${outlineGlow})`
+            ? `drop-shadow(0 1px ${glowBlur}px ${outlineGlow})`
             : "drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45))",
-          transition: "filter 220ms ease",
+          transition: "filter 90ms ease-out",
         }}
       >
         <path
           d={paths.stroke}
           fill="none"
           stroke={strokeColor}
-          strokeWidth="2.5"
+          strokeWidth={strokeWidth.toFixed(2)}
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{ transition: "stroke 220ms ease" }}
+          style={{ transition: "stroke 220ms ease, stroke-width 75ms ease-out" }}
         />
       </svg>
 

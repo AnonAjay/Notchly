@@ -1,6 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import type { Hitbox, SessionInfo, SourceMode, TrackInfo } from "../types/media";
+import type {
+  AudioBands,
+  Hitbox,
+  SessionInfo,
+  SourceMode,
+  TrackInfo,
+} from "../types/media";
 import { isTauriRuntime } from "../utils/isTauri";
 
 /**
@@ -57,11 +63,11 @@ export const mediaApi = {
     });
   },
 
-  onAudioLevel(
-    handler: (level: number) => void
+  onAudioBands(
+    handler: (bands: AudioBands) => void
   ): Promise<UnlistenFn | undefined> {
     if (!isTauriRuntime()) return Promise.resolve(undefined);
-    return listen<number>("audio-level", (event) => {
+    return listen<AudioBands>("audio-bands", (event) => {
       handler(event.payload);
     });
   },
