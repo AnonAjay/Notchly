@@ -1,6 +1,6 @@
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow, WindowEvent};
 
-const OVERLAY_HEIGHT_LOGICAL: f64 = 112.0;
+const OVERLAY_HEIGHT_LOGICAL: f64 = 138.0;
 const MAX_WIDTH_FRACTION: f64 = 0.80;
 const EDGE_RESERVE_LOGICAL_PX: f64 = 320.0;
 const MIN_WIDTH_LOGICAL_PX: f64 = 360.0;

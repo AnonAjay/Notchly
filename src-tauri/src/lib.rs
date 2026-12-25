@@ -28,6 +28,8 @@ pub fn run() {
             commands::prev_track,
             commands::seek_to,
             commands::set_hitbox,
+            commands::get_always_on_top,
+            commands::toggle_always_on_top,
         ])
         .run(tauri::generate_context!())
         .expect("error while running nowbar application");

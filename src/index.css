@@ -98,3 +98,16 @@ body,
 .ambient-glow-playing {
   animation: nowbar-glow-pulse 5.2s ease-in-out infinite;
 }
+
+.drawer-stage {
+  opacity: 0;
+  transform: translateY(-5px);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-stage.is-open {
+  opacity: 1;
+  transform: translateY(0);
+}

@@ -116,6 +116,7 @@ fn handle_menu_event(app: &AppHandle, id: &str) {
         MENU_PIN_ON_TOP => {
             let next = app.state::<AppState>().toggle_always_on_top();
             window::apply_to_main(app, next);
+            let _ = app.emit("always-on-top-changed", next);
             refresh_menu(app);
         }
         MENU_SOURCE_AUTO => {

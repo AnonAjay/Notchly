@@ -72,9 +72,16 @@ export function useNotchHover(enabled: boolean) {
     }
   }, [isExpanded, isScrubbing, scheduleCollapse]);
 
+  const collapseNow = useCallback(() => {
+    clearCloseTimer();
+    isHoveredRef.current = false;
+    setIsExpanded(false);
+  }, [clearCloseTimer]);
+
   return {
     isExpanded,
     setHovered,
     setIsScrubbing,
+    collapseNow,
   };
 }

@@ -54,11 +54,30 @@ export const mediaApi = {
     await invoke("set_hitbox", { hitbox });
   },
 
+  async getAlwaysOnTop(): Promise<boolean> {
+    if (!isTauriRuntime()) return true;
+    return invoke<boolean>("get_always_on_top");
+  },
+
+  async toggleAlwaysOnTop(): Promise<boolean> {
+    if (!isTauriRuntime()) return true;
+    return invoke<boolean>("toggle_always_on_top");
+  },
+
   onSourceModeChanged(
     handler: (mode: SourceMode) => void
   ): Promise<UnlistenFn | undefined> {
     if (!isTauriRuntime()) return Promise.resolve(undefined);
     return listen<SourceMode>("source-mode-changed", (event) => {
+      handler(event.payload);
+    });
+  },
+
+  onAlwaysOnTopChanged(
+    handler: (pinned: boolean) => void
+  ): Promise<UnlistenFn | undefined> {
+    if (!isTauriRuntime()) return Promise.resolve(undefined);
+    return listen<boolean>("always-on-top-changed", (event) => {
       handler(event.payload);
     });
   },

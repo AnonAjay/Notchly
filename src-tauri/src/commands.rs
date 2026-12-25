@@ -1,6 +1,6 @@
 use crate::media::{self, ControlAction, SessionInfo, SourceMode, TrackInfo};
 use crate::state::{AppState, Hitbox};
-use crate::tray;
+use crate::{tray, window};
 use tauri::{AppHandle, Emitter, State};
 
 #[tauri::command]
@@ -95,4 +95,18 @@ pub async fn seek_to(state: State<'_, AppState>, position_ms: u64) -> Result<boo
 #[tauri::command]
 pub fn set_hitbox(state: State<'_, AppState>, hitbox: Hitbox) {
     state.set_hitbox(hitbox);
+}
+
+#[tauri::command]
+pub fn get_always_on_top(state: State<'_, AppState>) -> bool {
+    state.always_on_top()
+}
+
+#[tauri::command]
+pub fn toggle_always_on_top(app: AppHandle, state: State<'_, AppState>) -> bool {
+    let next = state.toggle_always_on_top();
+    window::apply_to_main(&app, next);
+    let _ = app.emit("always-on-top-changed", next);
+    tray::refresh_menu(&app);
+    next
 }

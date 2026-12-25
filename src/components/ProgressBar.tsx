@@ -5,17 +5,21 @@ interface ProgressBarProps {
   positionMs: number;
   durationMs: number;
   enabled: boolean;
+  accentColor?: string;
+  accentGlow?: string;
   onSeek: (positionMs: number) => void;
   onScrubChange?: (scrubbing: boolean) => void;
 }
 
 /**
- * Interactive thin seek bar with click/drag scrubbing and a hover-reveal timestamp.
+ * Interactive seek bar with elapsed / total tabular timestamps and dynamic accent fill.
  */
 export function ProgressBar({
   positionMs,
   durationMs,
   enabled,
+  accentColor = "rgb(224, 231, 255)",
+  accentGlow = "rgba(255, 255, 255, 0.55)",
   onSeek,
   onScrubChange,
 }: ProgressBarProps) {
@@ -65,7 +69,11 @@ export function ProgressBar({
   };
 
   return (
-    <div className="flex items-center gap-2 mt-1">
+    <div className="flex items-center gap-2">
+      <span className="text-[9.5px] leading-none tabular-nums text-white/45 w-7 text-left shrink-0">
+        {canSeek ? formatTime(displayPosMs) : "0:00"}
+      </span>
+
       <div
         ref={trackRef}
         role="slider"
@@ -81,34 +89,34 @@ export function ProgressBar({
           setScrubRatio(null);
           onScrubChange?.(false);
         }}
-        className={`relative flex-1 h-2.5 flex items-center ${
+        className={`relative flex-1 h-3 flex items-center ${
           canSeek ? "cursor-pointer group/bar" : "pointer-events-none opacity-35"
         }`}
       >
-        <div className="w-full h-[2.5px] group-hover/bar:h-[4.5px] rounded-full bg-white/14 overflow-hidden transition-[height] duration-150">
+        <div className="w-full h-[3px] group-hover/bar:h-[5px] rounded-full bg-white/14 overflow-hidden transition-[height] duration-150">
           <div
             className="h-full rounded-full transition-[width] duration-150 ease-linear"
             style={{
               width: `${(displayRatio * 100).toFixed(2)}%`,
-              background:
-                "linear-gradient(90deg, rgba(255,255,255,0.72), var(--accent-color))",
+              background: `linear-gradient(90deg, ${accentColor}, #ffffff)`,
             }}
           />
         </div>
 
         {canSeek && (
           <span
-            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)] opacity-0 group-hover/bar:opacity-100 transition-opacity duration-150"
-            style={{ left: `${(displayRatio * 100).toFixed(2)}%` }}
+            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white opacity-0 scale-75 group-hover/bar:opacity-100 group-hover/bar:scale-100 transition-all duration-150"
+            style={{
+              left: `${(displayRatio * 100).toFixed(2)}%`,
+              boxShadow: `0 0 10px ${accentGlow}, 0 0 4px rgba(255,255,255,0.9)`,
+            }}
           />
         )}
       </div>
 
-      {canSeek && (
-        <span className="hidden group-hover:inline text-[9.5px] leading-none tabular-nums text-white/42 shrink-0">
-          {formatTime(displayPosMs)} / {formatTime(durationMs)}
-        </span>
-      )}
+      <span className="text-[9.5px] leading-none tabular-nums text-white/45 w-7 text-right shrink-0">
+        {canSeek ? formatTime(durationMs) : "0:00"}
+      </span>
     </div>
   );
 }
