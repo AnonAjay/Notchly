@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { SourceIcons } from "./SourceIcons";
 import type { SessionInfo, TrackInfo } from "../types/media";
+import { buildLiquidDipPaths } from "../utils/notchPath";
 
 interface CollapsedNotchProps {
   hasMedia: boolean;
@@ -13,40 +14,15 @@ interface CollapsedNotchProps {
   onSelectSource: (sourceId: string) => void;
 }
 
-const NOTCH_HEIGHT = 26;
-const EAR = 10;
-const HALF_STROKE = 1.25;
-const CORNER_R = 10;
+const NOTCH_HEIGHT = 28;
+const NOTCH_FLARE = 28;
+const PAUSED_STROKE = "rgba(255, 255, 255, 0.2)";
 
 /**
- * Builds one continuous SVG ribbon path:
- * left wing ear → down left side → rounded bottom → up right side → right wing ear.
- */
-function buildContinuousPath(boxWidth: number): string {
-  const xL = EAR;
-  const xR = EAR + boxWidth;
-  const yTop = HALF_STROKE;
-  const yBot = NOTCH_HEIGHT - HALF_STROKE;
-  const yEarEnd = yTop + EAR;
-  const yWallEnd = yBot - CORNER_R;
-
-  return [
-    `M 0 ${yTop}`,
-    `Q ${xL} ${yTop} ${xL} ${yEarEnd}`,
-    `L ${xL} ${yWallEnd}`,
-    `Q ${xL} ${yBot} ${xL + CORNER_R} ${yBot}`,
-    `L ${xR - CORNER_R} ${yBot}`,
-    `Q ${xR} ${yBot} ${xR} ${yWallEnd}`,
-    `L ${xR} ${yEarEnd}`,
-    `Q ${xR} ${yTop} ${xR + EAR} ${yTop}`,
-  ].join(" ");
-}
-
-/**
- * Flush top-edge collapsed notch.
+ * Flush top-edge collapsed liquid-dip notch.
  * - Idle: minimal flat sliver pill so users know `nowbar` is running.
- * - Active: dark frosted notch housing up to 3 app icons (+ overflow count),
- *   wrapped by a continuous colored ribbon while playing.
+ * - Active: sweeping cubic Bézier droplet filled with frosted glass,
+ *   stroked in brand color + glow while playing or subtle white/20 while paused.
  */
 export function CollapsedNotch({
   hasMedia,
@@ -58,42 +34,72 @@ export function CollapsedNotch({
   lockedSourceId,
   onSelectSource,
 }: CollapsedNotchProps) {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const [boxWidth, setBoxWidth] = useState(56);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [innerWidth, setInnerWidth] = useState(22);
 
   useLayoutEffect(() => {
-    const el = boxRef.current;
+    const el = contentRef.current;
     if (!el) return;
-    const measure = () => setBoxWidth(Math.max(40, el.offsetWidth));
+    const measure = () => setInnerWidth(Math.max(20, Math.ceil(el.offsetWidth)));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [hasMedia, sessions.length]);
+  }, [hasMedia, sessions.length, activeTrack?.source_id]);
 
   if (!hasMedia) {
     return (
       <div
         aria-label="nowbar idle"
-        className="h-[6px] w-[60px] rounded-b-full bg-zinc-900/75 border-x border-b border-white/20 shadow-[0_2px_10px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-200 hover:h-[10px] hover:bg-zinc-900/90"
+        className="h-[6px] w-[62px] rounded-b-full bg-zinc-900/78 border-x border-b border-white/20 shadow-[0_2px_10px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-200 hover:h-[10px] hover:bg-zinc-900/92"
       />
     );
   }
 
-  const svgWidth = boxWidth + EAR * 2;
-  const pathD = buildContinuousPath(boxWidth);
+  const paths = buildLiquidDipPaths(innerWidth, NOTCH_HEIGHT, NOTCH_FLARE, 2.5);
+  const strokeColor = showOutline ? outlineColor : PAUSED_STROKE;
 
   return (
     <div
       className="relative flex items-start justify-center"
-      style={{ paddingLeft: `${EAR}px`, paddingRight: `${EAR}px` }}
+      style={{ width: `${paths.width}px`, height: `${paths.height}px` }}
     >
-      {/* Frosted notch box */}
+      {/* Clipped frosted-glass fill matching the exact organic liquid curve */}
       <div
-        ref={boxRef}
-        className={`h-[26px] px-3 flex items-center justify-center rounded-b-[11px] rounded-t-none bg-zinc-950/90 backdrop-blur-2xl shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition-colors duration-220 ${
-          showOutline ? "border-x border-b border-transparent" : "border-x border-b border-white/14"
-        }`}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-zinc-950/90 backdrop-blur-2xl"
+        style={{ clipPath: `path('${paths.fill}')` }}
+      />
+
+      {/* Continuous SVG stroke seamlessly linking left wing, liquid dip, and right wing */}
+      <svg
+        aria-hidden="true"
+        width={paths.width}
+        height={paths.height}
+        viewBox={`0 0 ${paths.width} ${paths.height}`}
+        className="pointer-events-none absolute top-0 left-0 overflow-visible"
+        style={{
+          filter: showOutline
+            ? `drop-shadow(0 1px 6px ${outlineGlow})`
+            : "drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45))",
+          transition: "filter 220ms ease",
+        }}
+      >
+        <path
+          d={paths.stroke}
+          fill="none"
+          stroke={strokeColor}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ transition: "stroke 220ms ease" }}
+        />
+      </svg>
+
+      {/* Active app icons centered cleanly inside the U-belly */}
+      <div
+        ref={contentRef}
+        className="relative z-10 h-[24px] px-0.5 flex items-center justify-center"
       >
         <SourceIcons
           sessions={sessions}
@@ -102,27 +108,6 @@ export function CollapsedNotch({
           onSelectSource={onSelectSource}
         />
       </div>
-
-      {/* Continuous colored ribbon linking left wing, notch outline, and right wing */}
-      <svg
-        aria-hidden="true"
-        width={svgWidth}
-        height={NOTCH_HEIGHT}
-        viewBox={`0 0 ${svgWidth} ${NOTCH_HEIGHT}`}
-        className={`pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-220 ${
-          showOutline ? "opacity-100" : "opacity-0"
-        }`}
-        style={{ filter: `drop-shadow(0 1px 6px ${outlineGlow})` }}
-      >
-        <path
-          d={pathD}
-          fill="none"
-          stroke={outlineColor}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
     </div>
   );
 }

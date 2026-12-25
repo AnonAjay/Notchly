@@ -56,12 +56,13 @@ export function App() {
     if (!isExpanded && hasMedia) {
       setNotchWidth(Math.max(48, Math.round(rect.width)));
     }
-    const padX = isExpanded ? 6 : 10;
-    const padBottom = isExpanded ? 8 : 8;
+    const padX = isExpanded ? -16 : -6;
+    const padBottom = isExpanded ? 6 : 6;
+    const nextWidth = Math.max(48, rect.width + padX * 2);
     void mediaApi.setHitbox({
       x: Math.max(0, rect.left - padX),
       y: 0,
-      width: rect.width + padX * 2,
+      width: nextWidth,
       height: rect.height + padBottom,
     });
   }, [hasMedia, isExpanded]);
@@ -156,6 +157,7 @@ export function App() {
         <MediaCard
           track={track}
           positionMs={positionMs}
+          brandColor={activeBrand.color}
           glowColor={activeBrand.glow}
           onTogglePlay={() => void togglePlay()}
           onNext={() => void nextTrack()}
