@@ -17,6 +17,7 @@ export function App() {
     positionMs,
     sessions,
     sourceMode,
+    isLoading,
     togglePlay,
     nextTrack,
     prevTrack,
@@ -138,17 +139,21 @@ export function App() {
 
   const showWings = hasMedia && isPlaying && !isExpanded;
   const maxWingPx = Math.max(40, (windowWidth - notchWidth) / 2);
+  // Match exact minibar border/line accent while playing so the shape shift reads as one surface.
+  const mainbarBorderColor = isPlaying ? artAccent.color : "rgba(255, 255, 255, 0.14)";
+  const collapsedScaleX = Math.max(0.18, Math.min(0.42, notchWidth / 396));
 
   return (
     <main className="relative w-screen h-screen bg-transparent overflow-hidden">
-      {/* Collapsed minibar (locked in): permanently anchored top-center */}
+      {/* Collapsed minibar: wings smoothly retract to 0px into the notch before the mainbar unfolds */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
         <div
           className={`relative flex items-start justify-center origin-top transition-all ${
             isExpanded
-              ? "duration-180 ease-in opacity-0 scale-90 -translate-y-2 pointer-events-none"
-              : "duration-280 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 scale-100 translate-y-0"
+              ? "duration-220 ease-[cubic-bezier(0.4,0,0.2,1)] opacity-0 scale-95 pointer-events-none"
+              : "duration-280 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 scale-100"
           }`}
+          style={{ transitionDelay: isExpanded ? "0ms" : "80ms" }}
         >
           <ReactiveWingBar
             side="left"
@@ -193,17 +198,22 @@ export function App() {
         </div>
       </div>
 
-      {/* Expanded drawer: permanently anchored top-center with liquid unfold */}
+      {/* Expanded mainbar: morphs smoothly out of the exact notch size & border color */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
         <div
           ref={isExpanded ? activeHitRef : undefined}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          className={`origin-top transition-all ${
-            isExpanded
-              ? "duration-340 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 scale-y-100 scale-x-100 translate-y-0 pointer-events-auto"
-              : "duration-210 ease-[cubic-bezier(0.4,0,1,1)] opacity-0 scale-y-35 scale-x-55 -translate-y-3 pointer-events-none"
-          }`}
+          className={`origin-top ${isExpanded ? "pointer-events-auto" : "pointer-events-none"}`}
+          style={{
+            opacity: isExpanded ? 1 : 0,
+            transform: isExpanded
+              ? "scaleX(1) scaleY(1) translateY(0)"
+              : `scaleX(${collapsedScaleX.toFixed(3)}) scaleY(0.32) translateY(-2px)`,
+            transition: isExpanded
+              ? "transform 340ms cubic-bezier(0.16, 1, 0.3, 1) 70ms, opacity 180ms ease 60ms"
+              : "transform 240ms cubic-bezier(0.4, 0, 0.2, 1), opacity 190ms ease 60ms",
+          }}
         >
           <MediaCard
             track={track}
@@ -212,6 +222,8 @@ export function App() {
             lockedSourceId={lockedSourceId}
             alwaysOnTop={alwaysOnTop}
             isExpanded={isExpanded}
+            isLoading={isLoading}
+            borderColor={mainbarBorderColor}
             audioBands={audioBands}
             onSelectSource={handleSelectSource}
             onOpenApp={handleOpenApp}

@@ -11,6 +11,7 @@ interface MediaSessionState {
   positionMs: number;
   sessions: SessionInfo[];
   sourceMode: SourceMode;
+  isLoading: boolean;
   error: string | null;
   togglePlay: () => Promise<void>;
   nextTrack: () => Promise<void>;
@@ -31,6 +32,7 @@ export function useMediaSession(): MediaSessionState {
   const [track, setTrack] = useState<TrackInfo | null>(null);
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [sourceMode, setSourceModeState] = useState<SourceMode>({ mode: "auto" });
+  const [isLoading, setIsLoading] = useState<boolean>(isTauriRuntime());
   const [error, setError] = useState<string | null>(null);
   const volumeLockUntilRef = useRef<number>(0);
 
@@ -64,6 +66,8 @@ export function useMediaSession(): MediaSessionState {
       syncFromTrack(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setIsLoading(false);
     }
   }, [syncFromTrack]);
 
@@ -239,6 +243,7 @@ export function useMediaSession(): MediaSessionState {
     positionMs,
     sessions,
     sourceMode,
+    isLoading,
     error,
     togglePlay,
     nextTrack,

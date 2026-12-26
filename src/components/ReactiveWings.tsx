@@ -1,11 +1,11 @@
 interface ReactiveWingBarProps {
-  /** Whether wings should be visible and reacting (playing && collapsed). */
+  /** Whether wings should be expanded and reacting (playing && collapsed). */
   active: boolean;
   /** Length drive (`0.0..=1.0`, weighted bass + vocal presence). */
   level: number;
   /** Vocal/air glow intensity (`0.0..=1.0`). */
   glowIntensity: number;
-  /** App brand hex color for the sleek straight wing line. */
+  /** App brand / album-art hex color for the sleek straight wing line. */
   color: string;
   /** Matching soft glow rgba string. */
   glow: string;
@@ -20,9 +20,9 @@ const LINE_THICKNESS_PX = 1.5;
 
 /**
  * Sleek straight horizontal line flush at `y = 0` driven by real FFT bands:
- * - length tracks bass + kick energy (with vocal floor so intros stay alive)
- * - glow radius/intensity breathes with vocals/mids + highs
- * - constant 1.5px thickness
+ * - Retracts smoothly right to `0px` on expand (into the center notch)
+ * - Unfurls smoothly back outward on collapse
+ * - Constant 1.5px thickness with vocal/air glow modulation
  */
 export function ReactiveWingBar({
   active,
@@ -44,19 +44,26 @@ export function ReactiveWingBar({
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none flex items-start h-3 transition-opacity duration-220 ${
+      className={`pointer-events-none flex items-start h-3 ${
         side === "left" ? "justify-end -mr-[1px]" : "justify-start -ml-[1px]"
-      } ${active ? "opacity-100" : "opacity-0"}`}
+      } ${
+        active
+          ? "opacity-100 transition-opacity duration-220 delay-100"
+          : "opacity-0 transition-opacity duration-160 delay-140"
+      }`}
     >
       <div
-        className={`transition-[width] duration-75 ease-out ${
+        className={
           side === "left" ? "rounded-l-full" : "rounded-r-full"
-        }`}
+        }
         style={{
           width: `${wingLength}px`,
           height: `${LINE_THICKNESS_PX}px`,
           backgroundColor: color,
-          boxShadow: `0 1px ${glowBlur}px ${glow}`,
+          boxShadow: active ? `0 1px ${glowBlur}px ${glow}` : "none",
+          transition: active
+            ? "width 90ms ease-out, box-shadow 120ms ease-out, background-color 280ms ease"
+            : "width 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 180ms ease, background-color 280ms ease",
         }}
       />
     </div>

@@ -5,6 +5,7 @@ import { BottomControlStrip } from "./BottomControlStrip";
 import { LiveAppsView } from "./LiveAppsView";
 import { PlaybackControls } from "./PlaybackControls";
 import { ProgressBar } from "./ProgressBar";
+import { SkeletonTrack } from "./SkeletonTrack";
 import { TrackInfoDisplay } from "./TrackInfoDisplay";
 import { UtilityButtons } from "./UtilityButtons";
 import type { AudioBands, SessionInfo, TrackInfo } from "../types/media";
@@ -18,6 +19,8 @@ interface MediaCardProps {
   lockedSourceId: string | null;
   alwaysOnTop: boolean;
   isExpanded: boolean;
+  isLoading: boolean;
+  borderColor: string;
   audioBands: AudioBands;
   onSelectSource: (sourceId: string) => void;
   onOpenApp: (sourceId: string) => void;
@@ -35,10 +38,9 @@ interface MediaCardProps {
 }
 
 /**
- * Slim flush top-edge mainbar (`396px` wide) with straight top/side walls:
- * - Compact default: AlbumDeck + Title/Artist + centered transport + ProgressBar with drawer arrow.
- * - Sub-drawer open (arrow toggled): unfolds Shuffle/Repeat (left), Per-app Volume (center),
- *   and Pin/Settings (right) smoothly downward.
+ * Slim flush top-edge mainbar (`396px` wide) that morphs smoothly from the
+ * collapsed liquid notch using the matching line/border accent color and
+ * includes a shimmering skeleton loader while metadata initializes.
  */
 export function MediaCard({
   track,
@@ -47,6 +49,8 @@ export function MediaCard({
   lockedSourceId,
   alwaysOnTop,
   isExpanded,
+  isLoading,
+  borderColor,
   audioBands,
   onSelectSource,
   onOpenApp,
@@ -65,6 +69,7 @@ export function MediaCard({
   const [view, setView] = useState<MainbarView>("player");
   const [controlsOpen, setControlsOpen] = useState(false);
   const isPlaying = track?.is_playing ?? false;
+  const showSkeleton = isLoading || (!track && sessions.length > 0);
 
   // Return cleanly to the compact player view whenever the overlay collapses.
   useEffect(() => {
@@ -100,77 +105,92 @@ export function MediaCard({
   );
 
   return (
-    <div className="relative w-[396px] rounded-t-none rounded-b-2xl bg-zinc-950/90 backdrop-blur-2xl border-x border-b border-white/14 px-3.5 pt-2.5 pb-2 flex flex-col gap-1.5 overflow-hidden transition-all duration-260 ease-[cubic-bezier(0.16,1,0.3,1)]">
+    <div
+      className="relative w-[396px] rounded-t-none bg-zinc-950/90 backdrop-blur-2xl border-x border-b px-3.5 pt-2.5 pb-2 flex flex-col gap-1.5 overflow-hidden"
+      style={{
+        borderColor,
+        borderBottomLeftRadius: isExpanded ? "16px" : "28px",
+        borderBottomRightRadius: isExpanded ? "16px" : "28px",
+        transition:
+          "border-color 280ms ease, border-radius 280ms cubic-bezier(0.16, 1, 0.3, 1)",
+      }}
+    >
       {view === "player" && (
-        <>
-          {/* Main row: interactive AlbumDeck + Title/Artist + vertically centered controls */}
-          <div
-            className={`drawer-stage flex items-center gap-3 min-w-0 h-[48px] ${isExpanded ? "is-open" : ""}`}
-            style={{ transitionDelay: "35ms" }}
-          >
-            <div className="pl-2.5">
-              <AlbumDeck
-                track={track}
-                sessions={sessions}
-                isPlaying={isPlaying}
-                bassLevel={audioBands.bass}
-                onOpenApps={() => setView("apps")}
+        showSkeleton ? (
+          <div className={`drawer-stage ${isExpanded ? "is-open" : ""}`}>
+            <SkeletonTrack />
+          </div>
+        ) : (
+          <>
+            {/* Main row: interactive AlbumDeck + Title/Artist + vertically centered controls */}
+            <div
+              className={`drawer-stage flex items-center gap-3 min-w-0 h-[48px] ${isExpanded ? "is-open" : ""}`}
+              style={{ transitionDelay: "65ms" }}
+            >
+              <div className="pl-2.5">
+                <AlbumDeck
+                  track={track}
+                  sessions={sessions}
+                  isPlaying={isPlaying}
+                  bassLevel={audioBands.bass}
+                  onOpenApps={() => setView("apps")}
+                />
+              </div>
+
+              <TrackInfoDisplay track={track} />
+
+              {track && (
+                <PlaybackControls
+                  isPlaying={isPlaying}
+                  onTogglePlay={onTogglePlay}
+                  onNext={onNext}
+                  onPrev={onPrev}
+                />
+              )}
+            </div>
+
+            {/* Seek bar with drawer toggle arrow at extreme right */}
+            <div
+              className={`drawer-stage ${isExpanded ? "is-open" : ""}`}
+              style={{ transitionDelay: "105ms" }}
+            >
+              <ProgressBar
+                positionMs={positionMs}
+                durationMs={track?.duration_ms ?? 0}
+                enabled={Boolean(track)}
+                trailing={drawerArrow}
+                onSeek={onSeek}
+                onScrubChange={onScrubChange}
               />
             </div>
 
-            <TrackInfoDisplay track={track} />
-
-            {track && (
-              <PlaybackControls
-                isPlaying={isPlaying}
-                onTogglePlay={onTogglePlay}
-                onNext={onNext}
-                onPrev={onPrev}
+            {/* Collapsible bottom control drawer */}
+            <div
+              className={`overflow-hidden transition-all duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                controlsOpen
+                  ? "max-h-[42px] opacity-100 mt-0.5"
+                  : "max-h-0 opacity-0 mt-0 pointer-events-none"
+              }`}
+            >
+              <BottomControlStrip
+                shuffleActive={track?.shuffle_active ?? null}
+                repeatMode={track?.repeat_mode ?? "off"}
+                canShuffle={track?.can_shuffle ?? false}
+                canRepeat={track?.can_repeat ?? false}
+                volume={track?.volume ?? null}
+                isMuted={track?.is_muted ?? null}
+                alwaysOnTop={alwaysOnTop}
+                onToggleShuffle={onToggleShuffle}
+                onCycleRepeat={onCycleRepeat}
+                onChangeVolume={onChangeVolume}
+                onToggleMute={onToggleMute}
+                onTogglePin={onTogglePin}
+                onOpenSettings={handleToggleSettings}
+                onScrubChange={onScrubChange}
               />
-            )}
-          </div>
-
-          {/* Seek bar with drawer toggle arrow at extreme right */}
-          <div
-            className={`drawer-stage ${isExpanded ? "is-open" : ""}`}
-            style={{ transitionDelay: "75ms" }}
-          >
-            <ProgressBar
-              positionMs={positionMs}
-              durationMs={track?.duration_ms ?? 0}
-              enabled={Boolean(track)}
-              trailing={drawerArrow}
-              onSeek={onSeek}
-              onScrubChange={onScrubChange}
-            />
-          </div>
-
-          {/* Collapsible bottom control drawer */}
-          <div
-            className={`overflow-hidden transition-all duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              controlsOpen
-                ? "max-h-[42px] opacity-100 mt-0.5"
-                : "max-h-0 opacity-0 mt-0 pointer-events-none"
-            }`}
-          >
-            <BottomControlStrip
-              shuffleActive={track?.shuffle_active ?? null}
-              repeatMode={track?.repeat_mode ?? "off"}
-              canShuffle={track?.can_shuffle ?? false}
-              canRepeat={track?.can_repeat ?? false}
-              volume={track?.volume ?? null}
-              isMuted={track?.is_muted ?? null}
-              alwaysOnTop={alwaysOnTop}
-              onToggleShuffle={onToggleShuffle}
-              onCycleRepeat={onCycleRepeat}
-              onChangeVolume={onChangeVolume}
-              onToggleMute={onToggleMute}
-              onTogglePin={onTogglePin}
-              onOpenSettings={handleToggleSettings}
-              onScrubChange={onScrubChange}
-            />
-          </div>
-        </>
+            </div>
+          </>
+        )
       )}
 
       {view === "apps" && (
