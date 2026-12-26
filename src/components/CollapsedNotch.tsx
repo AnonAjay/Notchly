@@ -53,7 +53,7 @@ export function CollapsedNotch({
     return (
       <div
         aria-label="nowbar idle"
-        className="h-[6px] w-[62px] rounded-b-full bg-zinc-900/78 border-x border-b border-white/20 shadow-[0_2px_10px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-200 hover:h-[10px] hover:bg-zinc-900/92"
+        className="h-[6px] w-[62px] rounded-b-full bg-zinc-900/78 border-x border-b border-white/20 backdrop-blur-xl transition-all duration-200 hover:h-[10px] hover:bg-zinc-900/92"
       />
     );
   }
@@ -84,7 +84,7 @@ export function CollapsedNotch({
         style={{
           filter: showOutline
             ? `drop-shadow(0 1px ${glowBlur}px ${outlineGlow})`
-            : "drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45))",
+            : "none",
           transition: "filter 90ms ease-out",
         }}
       >

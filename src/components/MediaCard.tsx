@@ -100,7 +100,7 @@ export function MediaCard({
   );
 
   return (
-    <div className="relative w-[396px] rounded-t-none rounded-b-2xl bg-zinc-950/90 backdrop-blur-2xl border-x border-b border-white/14 shadow-[0_12px_32px_rgba(0,0,0,0.55)] px-3.5 pt-2.5 pb-2 flex flex-col gap-1.5 overflow-hidden transition-all duration-260 ease-[cubic-bezier(0.16,1,0.3,1)]">
+    <div className="relative w-[396px] rounded-t-none rounded-b-2xl bg-zinc-950/90 backdrop-blur-2xl border-x border-b border-white/14 px-3.5 pt-2.5 pb-2 flex flex-col gap-1.5 overflow-hidden transition-all duration-260 ease-[cubic-bezier(0.16,1,0.3,1)]">
       {view === "player" && (
         <>
           {/* Main row: interactive AlbumDeck + Title/Artist + vertically centered controls */}
