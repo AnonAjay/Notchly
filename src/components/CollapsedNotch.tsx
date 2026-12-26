@@ -10,6 +10,7 @@ interface CollapsedNotchProps {
   outlineGlow: string;
   glowIntensity: number;
   thickness: number;
+  isLight?: boolean;
   sessions: SessionInfo[];
   activeTrack: TrackInfo | null;
   lockedSourceId: string | null;
@@ -18,7 +19,8 @@ interface CollapsedNotchProps {
 
 const NOTCH_HEIGHT = 28;
 const NOTCH_FLARE = 28;
-const PAUSED_STROKE = "rgba(9, 9, 11, 0.9)";
+const PAUSED_STROKE_DARK = "rgba(9, 9, 11, 0.9)";
+const PAUSED_STROKE_LIGHT = "rgba(245, 245, 247, 0.94)";
 
 /**
  * Flush top-edge collapsed liquid-dip notch.
@@ -33,6 +35,7 @@ export function CollapsedNotch({
   outlineGlow,
   glowIntensity,
   thickness,
+  isLight = false,
   sessions,
   activeTrack,
   lockedSourceId,
@@ -55,14 +58,22 @@ export function CollapsedNotch({
     return (
       <div
         aria-label="Notchly idle"
-        className="h-[6px] w-[62px] rounded-b-full bg-zinc-900/78 border-x border-b border-white/20 backdrop-blur-xl transition-all duration-200 hover:h-[10px] hover:bg-zinc-900/92"
+        className={`h-[6px] w-[62px] rounded-b-full border-x border-b backdrop-blur-xl transition-all duration-200 hover:h-[10px] ${
+          isLight
+            ? "bg-[#f5f5f7]/85 border-black/15 hover:bg-[#f5f5f7]/95"
+            : "bg-zinc-900/78 border-white/20 hover:bg-zinc-900/92"
+        }`}
       />
     );
   }
 
   const glowBlur = Math.round(4 + Math.min(Math.max(glowIntensity, 0), 1) * 10);
   const paths = buildLiquidDipPaths(innerWidth, NOTCH_HEIGHT, NOTCH_FLARE, thickness);
-  const strokeColor = showOutline ? outlineColor : PAUSED_STROKE;
+  const strokeColor = showOutline
+    ? outlineColor
+    : isLight
+      ? PAUSED_STROKE_LIGHT
+      : PAUSED_STROKE_DARK;
 
   return (
     <div
@@ -72,7 +83,9 @@ export function CollapsedNotch({
       {/* Clipped frosted-glass fill matching the exact organic liquid curve */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-zinc-950/90 backdrop-blur-2xl"
+        className={`pointer-events-none absolute inset-0 backdrop-blur-2xl transition-colors duration-250 ${
+          isLight ? "bg-[#f5f5f7]/94" : "bg-zinc-950/90"
+        }`}
         style={{ clipPath: `path('${paths.fill}')` }}
       />
 
@@ -110,6 +123,7 @@ export function CollapsedNotch({
           sessions={sessions}
           activeTrack={activeTrack}
           lockedSourceId={lockedSourceId}
+          isLight={isLight}
           onSelectSource={onSelectSource}
         />
       </div>

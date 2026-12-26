@@ -139,3 +139,14 @@ body,
   background-size: 200% 100%;
   animation: nowbar-shimmer 1.4s ease-in-out infinite;
 }
+
+.skeleton-shimmer-light {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 25%,
+    rgba(0, 0, 0, 0.12) 50%,
+    rgba(0, 0, 0, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: nowbar-shimmer 1.4s ease-in-out infinite;
+}

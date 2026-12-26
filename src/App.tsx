@@ -8,7 +8,7 @@ import { useMediaSession } from "./hooks/useMediaSession";
 import { useNotchHover } from "./hooks/useNotchHover";
 import { useSettings } from "./hooks/useSettings";
 import { mediaApi } from "./services/mediaApi";
-import { hexToGlow } from "./types/settings";
+import { hexToGlow, invertAccentForLight } from "./types/settings";
 import { resolveAppBrand } from "./utils/appBrands";
 
 const DEFAULT_NOTCH_WIDTH_PX = 96;
@@ -145,13 +145,18 @@ export function App() {
     void mediaApi.openSettingsWindow().catch(() => {});
   }, []);
 
-  // Resolve active accent color from user preference: Album Art, App Brand, or Custom.
-  const activeAccent =
+  // Resolve active accent color from user preference, inverting for crisp contrast in Light theme.
+  const baseAccent =
     settings.colorMode === "brand"
       ? { color: activeBrand.color, glow: activeBrand.glow }
       : settings.colorMode === "custom"
         ? { color: settings.customColor, glow: hexToGlow(settings.customColor) }
         : { color: artAccent.color, glow: artAccent.glow };
+
+  const isLight = settings.theme === "light";
+  const activeAccent = isLight
+    ? invertAccentForLight(baseAccent.color, baseAccent.glow)
+    : baseAccent;
 
   const showWings = hasMedia && isPlaying && settings.reactiveLines && !isExpanded;
   const shouldHideIdle = !hasMedia && settings.hideWhenIdle;
@@ -161,7 +166,9 @@ export function App() {
   const mainbarBorderColor =
     isPlaying && settings.reactiveLines
       ? activeAccent.color
-      : "rgba(255, 255, 255, 0.14)";
+      : isLight
+        ? "rgba(0, 0, 0, 0.12)"
+        : "rgba(255, 255, 255, 0.14)";
   const collapsedScaleX = Math.max(0.18, Math.min(0.42, notchWidth / 396));
 
   return (
@@ -213,6 +220,7 @@ export function App() {
               outlineGlow={activeAccent.glow}
               glowIntensity={glowIntensity}
               thickness={settings.lineThickness}
+              isLight={isLight}
               sessions={sessions}
               activeTrack={track}
               lockedSourceId={lockedSourceId}
@@ -258,6 +266,7 @@ export function App() {
             alwaysOnTop={alwaysOnTop}
             isExpanded={isExpanded}
             isLoading={isLoading}
+            isLight={isLight}
             borderColor={mainbarBorderColor}
             audioBands={audioBands}
             onSelectSource={handleSelectSource}

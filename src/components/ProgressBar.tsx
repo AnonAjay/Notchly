@@ -5,6 +5,7 @@ interface ProgressBarProps {
   positionMs: number;
   durationMs: number;
   enabled: boolean;
+  isLight?: boolean;
   accentColor?: string;
   accentGlow?: string;
   trailing?: React.ReactNode;
@@ -19,7 +20,8 @@ export function ProgressBar({
   positionMs,
   durationMs,
   enabled,
-  accentColor = "rgb(224, 231, 255)",
+  isLight = false,
+  accentColor,
   accentGlow = "rgba(255, 255, 255, 0.55)",
   trailing,
   onSeek,
@@ -70,9 +72,16 @@ export function ProgressBar({
     onSeek(finalRatio * durationMs);
   };
 
+  const resolvedAccent = accentColor ?? (isLight ? "#18181b" : "rgb(224, 231, 255)");
+  const timeCls = isLight ? "text-zinc-500" : "text-white/45";
+  const trackBgCls = isLight ? "bg-black/[0.12]" : "bg-white/14";
+  const fillBg = isLight
+    ? resolvedAccent
+    : `linear-gradient(90deg, ${resolvedAccent}, #ffffff)`;
+
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[9.5px] leading-none tabular-nums text-white/45 w-7 text-left shrink-0">
+      <span className={`text-[9.5px] leading-none tabular-nums w-7 text-left shrink-0 ${timeCls}`}>
         {canSeek ? formatTime(displayPosMs) : "0:00"}
       </span>
 
@@ -95,28 +104,34 @@ export function ProgressBar({
           canSeek ? "cursor-pointer group/bar" : "pointer-events-none opacity-35"
         }`}
       >
-        <div className="w-full h-[3px] group-hover/bar:h-[5px] rounded-full bg-white/14 overflow-hidden transition-[height] duration-150">
+        <div
+          className={`w-full h-[3px] group-hover/bar:h-[5px] rounded-full overflow-hidden transition-[height] duration-150 ${trackBgCls}`}
+        >
           <div
             className="h-full rounded-full transition-[width] duration-150 ease-linear"
             style={{
               width: `${(displayRatio * 100).toFixed(2)}%`,
-              background: `linear-gradient(90deg, ${accentColor}, #ffffff)`,
+              background: fillBg,
             }}
           />
         </div>
 
         {canSeek && (
           <span
-            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white opacity-0 scale-75 group-hover/bar:opacity-100 group-hover/bar:scale-100 transition-all duration-150"
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full opacity-0 scale-75 group-hover/bar:opacity-100 group-hover/bar:scale-100 transition-all duration-150 ${
+              isLight ? "bg-zinc-900" : "bg-white"
+            }`}
             style={{
               left: `${(displayRatio * 100).toFixed(2)}%`,
-              boxShadow: `0 0 10px ${accentGlow}, 0 0 4px rgba(255,255,255,0.9)`,
+              boxShadow: isLight
+                ? "0 0 6px rgba(0, 0, 0, 0.28)"
+                : `0 0 10px ${accentGlow}, 0 0 4px rgba(255,255,255,0.9)`,
             }}
           />
         )}
       </div>
 
-      <span className="text-[9.5px] leading-none tabular-nums text-white/45 w-7 text-right shrink-0">
+      <span className={`text-[9.5px] leading-none tabular-nums w-7 text-right shrink-0 ${timeCls}`}>
         {canSeek ? formatTime(durationMs) : "0:00"}
       </span>
 

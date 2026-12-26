@@ -19,6 +19,7 @@ interface MediaCardProps {
   alwaysOnTop: boolean;
   isExpanded: boolean;
   isLoading: boolean;
+  isLight: boolean;
   borderColor: string;
   audioBands: AudioBands;
   onSelectSource: (sourceId: string) => void;
@@ -50,6 +51,7 @@ export function MediaCard({
   alwaysOnTop,
   isExpanded,
   isLoading,
+  isLight,
   borderColor,
   audioBands,
   onSelectSource,
@@ -90,11 +92,19 @@ export function MediaCard({
       title={controlsOpen ? "Hide controls" : "More controls"}
       onMouseDown={(e) => e.stopPropagation()}
       onClick={() => setControlsOpen((prev) => !prev)}
-      className="w-5 h-5 rounded-full flex items-center justify-center text-white/45 hover:text-white hover:bg-white/12 transition cursor-pointer shrink-0 ml-0.5"
+      className={`w-5 h-5 rounded-full flex items-center justify-center transition cursor-pointer shrink-0 ml-0.5 ${
+        isLight
+          ? "text-zinc-500 hover:text-zinc-950 hover:bg-black/[0.08]"
+          : "text-white/45 hover:text-white hover:bg-white/12"
+      }`}
     >
       <ChevronDown
         className={`w-3.5 h-3.5 transition-transform duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          controlsOpen ? "rotate-180 text-white/85" : ""
+          controlsOpen
+            ? isLight
+              ? "rotate-180 text-zinc-900"
+              : "rotate-180 text-white/85"
+            : ""
         }`}
         strokeWidth={2.2}
       />
@@ -103,19 +113,21 @@ export function MediaCard({
 
   return (
     <div
-      className="relative w-[396px] rounded-t-none bg-zinc-950/90 backdrop-blur-2xl border-x border-b px-3.5 pt-2.5 pb-2 flex flex-col gap-1.5 overflow-hidden"
+      className={`relative w-[396px] rounded-t-none backdrop-blur-2xl border-x border-b px-3.5 pt-2.5 pb-2 flex flex-col gap-1.5 overflow-hidden ${
+        isLight ? "bg-[#f5f5f7]/94" : "bg-zinc-950/90"
+      }`}
       style={{
         borderColor,
         borderBottomLeftRadius: isExpanded ? "16px" : "28px",
         borderBottomRightRadius: isExpanded ? "16px" : "28px",
         transition:
-          "border-color 280ms ease, border-radius 280ms cubic-bezier(0.16, 1, 0.3, 1)",
+          "background-color 250ms ease, border-color 280ms ease, border-radius 280ms cubic-bezier(0.16, 1, 0.3, 1)",
       }}
     >
       {view === "player" &&
         (showSkeleton ? (
           <div className={`drawer-stage ${isExpanded ? "is-open" : ""}`}>
-            <SkeletonTrack />
+            <SkeletonTrack isLight={isLight} />
           </div>
         ) : (
           <>
@@ -134,11 +146,12 @@ export function MediaCard({
                 />
               </div>
 
-              <TrackInfoDisplay track={track} />
+              <TrackInfoDisplay track={track} isLight={isLight} />
 
               {track && (
                 <PlaybackControls
                   isPlaying={isPlaying}
+                  isLight={isLight}
                   onTogglePlay={onTogglePlay}
                   onNext={onNext}
                   onPrev={onPrev}
@@ -155,6 +168,7 @@ export function MediaCard({
                 positionMs={positionMs}
                 durationMs={track?.duration_ms ?? 0}
                 enabled={Boolean(track)}
+                isLight={isLight}
                 trailing={drawerArrow}
                 onSeek={onSeek}
                 onScrubChange={onScrubChange}
@@ -177,6 +191,7 @@ export function MediaCard({
                 volume={track?.volume ?? null}
                 isMuted={track?.is_muted ?? null}
                 alwaysOnTop={alwaysOnTop}
+                isLight={isLight}
                 onToggleShuffle={onToggleShuffle}
                 onCycleRepeat={onCycleRepeat}
                 onChangeVolume={onChangeVolume}
@@ -196,6 +211,7 @@ export function MediaCard({
             activeTrack={track}
             lockedSourceId={lockedSourceId}
             alwaysOnTop={alwaysOnTop}
+            isLight={isLight}
             onBack={() => setView("player")}
             onToggleLock={onSelectSource}
             onOpenApp={onOpenApp}

@@ -6,6 +6,7 @@ interface SourceIconsProps {
   sessions: SessionInfo[];
   activeTrack: TrackInfo | null;
   lockedSourceId: string | null;
+  isLight?: boolean;
   onSelectSource: (sourceId: string) => void;
 }
 
@@ -19,6 +20,7 @@ export function SourceIcons({
   sessions,
   activeTrack,
   lockedSourceId,
+  isLight = false,
   onSelectSource,
 }: SourceIconsProps) {
   const activeId = lockedSourceId ?? activeTrack?.source_id ?? null;
@@ -37,7 +39,11 @@ export function SourceIcons({
     );
     return (
       <div className="flex items-center gap-1.5">
-        <span className="flex items-center justify-center w-4 h-4 rounded-full bg-white/[0.08]">
+        <span
+          className={`flex items-center justify-center w-4 h-4 rounded-full ${
+            isLight ? "bg-black/[0.08]" : "bg-white/[0.08]"
+          }`}
+        >
           <AppBrandIcon kind={brand.kind} color={brand.color} active />
         </span>
       </div>
@@ -66,8 +72,12 @@ export function SourceIcons({
             }}
             className={`relative flex items-center justify-center w-4.5 h-4.5 rounded-full transition cursor-pointer ${
               isActive
-                ? "bg-white/14 ring-1 ring-white/25"
-                : "text-white/40 hover:text-white/80 hover:bg-white/10"
+                ? isLight
+                  ? "bg-black/[0.10] ring-1 ring-black/15"
+                  : "bg-white/14 ring-1 ring-white/25"
+                : isLight
+                  ? "text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.08]"
+                  : "text-white/40 hover:text-white/80 hover:bg-white/10"
             }`}
             style={
               isActive
@@ -85,7 +95,11 @@ export function SourceIcons({
       })}
 
       {overflowCount > 0 && (
-        <span className="text-[9.5px] font-semibold leading-none text-white/60 pl-0.5 tabular-nums">
+        <span
+          className={`text-[9.5px] font-semibold leading-none pl-0.5 tabular-nums ${
+            isLight ? "text-zinc-600" : "text-white/60"
+          }`}
+        >
           +{overflowCount}
         </span>
       )}

@@ -39,5 +39,5 @@ pub fn run() {
             commands::emit_settings_changed,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running nowbar application");
+        .expect("error while running Notchly application");
 }

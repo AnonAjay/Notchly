@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { mediaApi } from "../services/mediaApi";
 import { DEFAULT_SETTINGS, type NowbarSettings } from "../types/settings";
 
-const STORAGE_KEY = "nowbar:settings:v1";
+const STORAGE_KEY = "notchly:settings:v1";
 
 function loadSettings(): NowbarSettings {
   if (typeof window === "undefined") return DEFAULT_SETTINGS;

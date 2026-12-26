@@ -5,7 +5,7 @@ use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager};
 
-const TRAY_ID: &str = "nowbar-tray";
+const TRAY_ID: &str = "notchly-tray";
 const MENU_TOGGLE_VISIBILITY: &str = "toggle-visibility";
 const MENU_PIN_ON_TOP: &str = "pin-on-top";
 const MENU_SOURCE_AUTO: &str = "source-auto";

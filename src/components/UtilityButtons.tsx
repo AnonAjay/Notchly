@@ -3,6 +3,7 @@ import { ChevronUp, Pin, PinOff, Settings } from "lucide-react";
 interface UtilityButtonsProps {
   alwaysOnTop: boolean;
   settingsActive?: boolean;
+  isLight?: boolean;
   onTogglePin: () => void;
   onOpenSettings: () => void;
   onCollapse: () => void;
@@ -15,6 +16,7 @@ interface UtilityButtonsProps {
 export function UtilityButtons({
   alwaysOnTop,
   settingsActive = false,
+  isLight = false,
   onTogglePin,
   onOpenSettings,
   onCollapse,
@@ -31,8 +33,12 @@ export function UtilityButtons({
         onClick={onTogglePin}
         className={`w-5 h-5 rounded-full flex items-center justify-center transition cursor-pointer ${
           alwaysOnTop
-            ? "text-white/80 bg-white/10 hover:bg-white/18"
-            : "text-white/35 hover:text-white/75 hover:bg-white/10"
+            ? isLight
+              ? "text-zinc-900 bg-black/[0.10] hover:bg-black/[0.16]"
+              : "text-white/80 bg-white/10 hover:bg-white/18"
+            : isLight
+              ? "text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.08]"
+              : "text-white/35 hover:text-white/75 hover:bg-white/10"
         }`}
       >
         {alwaysOnTop ? (
@@ -49,8 +55,12 @@ export function UtilityButtons({
         onClick={onOpenSettings}
         className={`w-5 h-5 rounded-full flex items-center justify-center transition cursor-pointer ${
           settingsActive
-            ? "text-white bg-white/16"
-            : "text-white/40 hover:text-white/85 hover:bg-white/10"
+            ? isLight
+              ? "text-zinc-950 bg-black/[0.14]"
+              : "text-white bg-white/16"
+            : isLight
+              ? "text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.08]"
+              : "text-white/40 hover:text-white/85 hover:bg-white/10"
         }`}
       >
         <Settings className="w-2.5 h-2.5" strokeWidth={2.1} />
@@ -61,7 +71,11 @@ export function UtilityButtons({
         aria-label="Collapse bar"
         title="Collapse"
         onClick={onCollapse}
-        className="w-5 h-5 rounded-full flex items-center justify-center text-white/40 hover:text-white/90 hover:bg-white/12 transition cursor-pointer"
+        className={`w-5 h-5 rounded-full flex items-center justify-center transition cursor-pointer ${
+          isLight
+            ? "text-zinc-500 hover:text-zinc-950 hover:bg-black/[0.08]"
+            : "text-white/40 hover:text-white/90 hover:bg-white/12"
+        }`}
       >
         <ChevronUp className="w-3 h-3" strokeWidth={2.2} />
       </button>

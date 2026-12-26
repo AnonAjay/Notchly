@@ -21,6 +21,7 @@ interface BottomControlStripProps {
   isMuted: boolean | null;
   alwaysOnTop: boolean;
   settingsActive?: boolean;
+  isLight?: boolean;
   onToggleShuffle: () => void;
   onCycleRepeat: () => void;
   onChangeVolume: (volume: number) => void;
@@ -45,6 +46,7 @@ export function BottomControlStrip({
   isMuted,
   alwaysOnTop,
   settingsActive = false,
+  isLight = false,
   onToggleShuffle,
   onCycleRepeat,
   onChangeVolume,
@@ -84,7 +86,6 @@ export function BottomControlStrip({
     if (!dragging) return;
     e.stopPropagation();
     const now = performance.now();
-    // Throttle COM audio session enumeration while dragging so volume stays smooth.
     if (now - lastEmitRef.current < 35) return;
     lastEmitRef.current = now;
     onChangeVolume(ratioFromX(e.clientX));
@@ -110,10 +111,22 @@ export function BottomControlStrip({
   const isShuffleOn = Boolean(shuffleActive);
   const isRepeatOn = repeatMode !== "off";
 
+  const dividerCls = isLight ? "border-black/[0.08]" : "border-white/8";
+  const disabledCls = isLight
+    ? "text-zinc-400/55 cursor-not-allowed"
+    : "text-white/20 cursor-not-allowed";
+  const activeBtnCls = isLight
+    ? "text-zinc-950 bg-black/[0.10] cursor-pointer"
+    : "text-white bg-white/12 cursor-pointer";
+  const idleBtnCls = isLight
+    ? "text-zinc-600 hover:text-zinc-950 hover:bg-black/[0.08] cursor-pointer"
+    : "text-white/55 hover:text-white hover:bg-white/10 cursor-pointer";
+  const dotCls = isLight ? "bg-zinc-950" : "bg-white";
+
   return (
     <div
       onMouseDown={(e) => e.stopPropagation()}
-      className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/8"
+      className={`flex items-center justify-between gap-2 pt-1.5 border-t ${dividerCls}`}
     >
       {/* Extreme left: per-app playback modes (Shuffle & Repeat) */}
       <div className="flex items-center gap-0.5 shrink-0">
@@ -124,16 +137,12 @@ export function BottomControlStrip({
           title={canShuffle ? "Shuffle" : "Shuffle unavailable for this app"}
           onClick={onToggleShuffle}
           className={`relative w-6 h-6 rounded-full flex items-center justify-center transition ${
-            !canShuffle
-              ? "text-white/20 cursor-not-allowed"
-              : isShuffleOn
-                ? "text-white bg-white/12 cursor-pointer"
-                : "text-white/55 hover:text-white hover:bg-white/10 cursor-pointer"
+            !canShuffle ? disabledCls : isShuffleOn ? activeBtnCls : idleBtnCls
           }`}
         >
           <Shuffle className="w-3 h-3" strokeWidth={2.1} />
           {canShuffle && isShuffleOn && (
-            <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-white" />
+            <span className={`absolute bottom-0.5 w-1 h-1 rounded-full ${dotCls}`} />
           )}
         </button>
 
@@ -148,11 +157,7 @@ export function BottomControlStrip({
           }
           onClick={onCycleRepeat}
           className={`relative w-6 h-6 rounded-full flex items-center justify-center transition ${
-            !canRepeat
-              ? "text-white/20 cursor-not-allowed"
-              : isRepeatOn
-                ? "text-white bg-white/12 cursor-pointer"
-                : "text-white/55 hover:text-white hover:bg-white/10 cursor-pointer"
+            !canRepeat ? disabledCls : isRepeatOn ? activeBtnCls : idleBtnCls
           }`}
         >
           {repeatMode === "one" ? (
@@ -161,24 +166,24 @@ export function BottomControlStrip({
             <Repeat className="w-3 h-3" strokeWidth={2.1} />
           )}
           {canRepeat && isRepeatOn && (
-            <span className="absolute bottom-0.5 w-1 h-1 rounded-full bg-white" />
+            <span className={`absolute bottom-0.5 w-1 h-1 rounded-full ${dotCls}`} />
           )}
         </button>
       </div>
 
       {/* Center: Mute + Per-app Volume slider (hover/drag % + scroll wheel) */}
-      <div
-        onWheel={handleWheel}
-        className="flex items-center gap-1.5 group/vol"
-      >
+      <div onWheel={handleWheel} className="flex items-center gap-1.5 group/vol">
         <button
           type="button"
           aria-label={muted ? "Unmute app" : "Mute app"}
           onClick={onToggleMute}
-          className="w-5.5 h-5.5 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
+          className={`w-5.5 h-5.5 rounded-full flex items-center justify-center transition cursor-pointer shrink-0 ${idleBtnCls}`}
         >
           {muted ? (
-            <VolumeX className="w-3.5 h-3.5 text-white/45" strokeWidth={2.1} />
+            <VolumeX
+              className={`w-3.5 h-3.5 ${isLight ? "text-zinc-400" : "text-white/45"}`}
+              strokeWidth={2.1}
+            />
           ) : displayVol < 0.5 ? (
             <Volume1 className="w-3.5 h-3.5" strokeWidth={2.1} />
           ) : (
@@ -202,24 +207,30 @@ export function BottomControlStrip({
           }}
           className="relative w-[92px] h-3.5 flex items-center cursor-pointer group/vbar"
         >
-          <div className="w-full h-[2.5px] group-hover/vbar:h-[4px] rounded-full bg-white/14 overflow-hidden transition-[height] duration-150">
+          <div
+            className={`w-full h-[2.5px] group-hover/vbar:h-[4px] rounded-full overflow-hidden transition-[height] duration-150 ${
+              isLight ? "bg-black/[0.12]" : "bg-white/14"
+            }`}
+          >
             <div
-              className="h-full rounded-full bg-white/85"
+              className={`h-full rounded-full ${isLight ? "bg-zinc-900" : "bg-white/85"}`}
               style={{ width: `${volPct}%` }}
             />
           </div>
           <span
-            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.75)] transition-opacity duration-150 ${
-              dragging ? "opacity-100" : "opacity-0 group-hover/vbar:opacity-100"
-            }`}
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full transition-opacity duration-150 ${
+              isLight
+                ? "bg-zinc-900 shadow-[0_0_6px_rgba(0,0,0,0.3)]"
+                : "bg-white shadow-[0_0_8px_rgba(255,255,255,0.75)]"
+            } ${dragging ? "opacity-100" : "opacity-0 group-hover/vbar:opacity-100"}`}
             style={{ left: `${volPct}%` }}
           />
         </div>
 
         <span
-          className={`w-6 text-[9.5px] tabular-nums text-white/45 text-right leading-none transition-opacity duration-150 ${
-            dragging ? "opacity-100" : "opacity-0 group-hover/vol:opacity-100"
-          }`}
+          className={`w-6 text-[9.5px] tabular-nums text-right leading-none transition-opacity duration-150 ${
+            isLight ? "text-zinc-500" : "text-white/45"
+          } ${dragging ? "opacity-100" : "opacity-0 group-hover/vol:opacity-100"}`}
         >
           {volPct}%
         </span>
@@ -232,10 +243,8 @@ export function BottomControlStrip({
           aria-label={alwaysOnTop ? "Unpin from top" : "Pin on top"}
           title={alwaysOnTop ? "Pinned on top" : "Pin on top"}
           onClick={onTogglePin}
-          className={`w-6 h-6 rounded-full flex items-center justify-center transition cursor-pointer ${
-            alwaysOnTop
-              ? "text-white/85 bg-white/12 hover:bg-white/18"
-              : "text-white/40 hover:text-white/80 hover:bg-white/10"
+          className={`w-6 h-6 rounded-full flex items-center justify-center transition ${
+            alwaysOnTop ? activeBtnCls : idleBtnCls
           }`}
         >
           {alwaysOnTop ? (
@@ -248,12 +257,10 @@ export function BottomControlStrip({
         <button
           type="button"
           aria-label="Settings"
-          title="Settings (coming soon)"
+          title="Settings"
           onClick={onOpenSettings}
-          className={`w-6 h-6 rounded-full flex items-center justify-center transition cursor-pointer ${
-            settingsActive
-              ? "text-white bg-white/16"
-              : "text-white/45 hover:text-white/90 hover:bg-white/10"
+          className={`w-6 h-6 rounded-full flex items-center justify-center transition ${
+            settingsActive ? activeBtnCls : idleBtnCls
           }`}
         >
           <Settings className="w-3 h-3" strokeWidth={2.1} />

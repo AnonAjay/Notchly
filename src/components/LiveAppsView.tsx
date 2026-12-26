@@ -9,6 +9,7 @@ interface LiveAppsViewProps {
   activeTrack: TrackInfo | null;
   lockedSourceId: string | null;
   alwaysOnTop: boolean;
+  isLight?: boolean;
   onBack: () => void;
   onToggleLock: (sourceId: string) => void;
   onOpenApp: (sourceId: string) => void;
@@ -27,6 +28,7 @@ export function LiveAppsView({
   activeTrack,
   lockedSourceId,
   alwaysOnTop,
+  isLight = false,
   onBack,
   onToggleLock,
   onOpenApp,
@@ -54,15 +56,22 @@ export function LiveAppsView({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1 text-[10.5px] font-medium text-white/60 hover:text-white transition cursor-pointer"
+          className={`inline-flex items-center gap-1 text-[10.5px] font-medium transition cursor-pointer ${
+            isLight
+              ? "text-zinc-600 hover:text-zinc-950"
+              : "text-white/60 hover:text-white"
+          }`}
         >
           <ChevronLeft className="w-3.5 h-3.5" strokeWidth={2.2} />
           <span>Live Apps</span>
-          <span className="text-white/35 tabular-nums">({displaySessions.length})</span>
+          <span className={`tabular-nums ${isLight ? "text-zinc-400" : "text-white/35"}`}>
+            ({displaySessions.length})
+          </span>
         </button>
 
         <UtilityButtons
           alwaysOnTop={alwaysOnTop}
+          isLight={isLight}
           onTogglePin={onTogglePin}
           onOpenSettings={onOpenSettings}
           onCollapse={onCollapse}
@@ -78,7 +87,7 @@ export function LiveAppsView({
         }`}
       >
         {displaySessions.length === 0 ? (
-          <span className="text-[11px] text-white/38">
+          <span className={`text-[11px] ${isLight ? "text-zinc-400" : "text-white/38"}`}>
             No active media apps detected
           </span>
         ) : (
@@ -92,7 +101,11 @@ export function LiveAppsView({
             return (
               <div
                 key={session.id}
-                className="group/tile flex items-center h-[42px] shrink-0 rounded-[12px] transition-all duration-200 overflow-hidden border border-white/12 hover:border-white/22 bg-white/[0.06]"
+                className={`group/tile flex items-center h-[42px] shrink-0 rounded-[12px] transition-all duration-200 overflow-hidden border ${
+                  isLight
+                    ? "bg-black/[0.05] border-black/10 hover:border-black/20"
+                    : "bg-white/[0.06] border-white/12 hover:border-white/22"
+                }`}
                 style={
                   isActive
                     ? {
@@ -111,12 +124,20 @@ export function LiveAppsView({
                     backgroundColor:
                       isActive || session.is_playing
                         ? brand.color
-                        : "rgba(255, 255, 255, 0.10)",
+                        : isLight
+                          ? "rgba(0, 0, 0, 0.08)"
+                          : "rgba(255, 255, 255, 0.10)",
                   }}
                 >
                   <AppBrandIcon
                     kind={brand.kind}
-                    color={isActive || session.is_playing ? "#0a0a0c" : "#ffffff"}
+                    color={
+                      isActive || session.is_playing
+                        ? "#0a0a0c"
+                        : isLight
+                          ? "#27272a"
+                          : "#ffffff"
+                    }
                     active
                     className="w-5.5 h-5.5"
                   />
@@ -126,7 +147,13 @@ export function LiveAppsView({
                 </button>
 
                 {/* Inline continuing drawer to the right: Lock + Open */}
-                <div className="flex items-center h-full max-w-0 opacity-0 group-hover/tile:max-w-[60px] group-hover/tile:opacity-100 transition-all duration-220 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden border-l border-transparent group-hover/tile:border-white/12">
+                <div
+                  className={`flex items-center h-full max-w-0 opacity-0 group-hover/tile:max-w-[60px] group-hover/tile:opacity-100 transition-all duration-220 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden border-l border-transparent ${
+                    isLight
+                      ? "group-hover/tile:border-black/10"
+                      : "group-hover/tile:border-white/12"
+                  }`}
+                >
                   <button
                     type="button"
                     aria-label={isLocked ? "Unlock source" : "Lock source"}
@@ -136,8 +163,12 @@ export function LiveAppsView({
                     }}
                     className={`w-[30px] h-full flex items-center justify-center transition cursor-pointer shrink-0 ${
                       isLocked
-                        ? "text-white bg-white/16"
-                        : "text-white/60 hover:text-white hover:bg-white/10"
+                        ? isLight
+                          ? "text-zinc-950 bg-black/[0.12]"
+                          : "text-white bg-white/16"
+                        : isLight
+                          ? "text-zinc-600 hover:text-zinc-950 hover:bg-black/[0.08]"
+                          : "text-white/60 hover:text-white hover:bg-white/10"
                     }`}
                   >
                     {isLocked ? (
@@ -154,7 +185,11 @@ export function LiveAppsView({
                       e.stopPropagation();
                       onOpenApp(session.id);
                     }}
-                    className="w-[30px] h-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
+                    className={`w-[30px] h-full flex items-center justify-center transition cursor-pointer shrink-0 ${
+                      isLight
+                        ? "text-zinc-600 hover:text-zinc-950 hover:bg-black/[0.08]"
+                        : "text-white/60 hover:text-white hover:bg-white/10"
+                    }`}
                   >
                     <ExternalLink className="w-3.5 h-3.5" strokeWidth={2.1} />
                   </button>
