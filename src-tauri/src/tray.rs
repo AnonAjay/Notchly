@@ -64,7 +64,7 @@ fn build_menu(
     let separator_bottom = PredefinedMenuItem::separator(app)?;
     let settings_item =
         MenuItem::with_id(app, MENU_SETTINGS, "Settings…", true, None::<&str>)?;
-    let quit_item = MenuItem::with_id(app, MENU_QUIT, "Quit nowbar", true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, MENU_QUIT, "Quit Notchly", true, None::<&str>)?;
 
     Menu::with_items(
         app,
@@ -150,7 +150,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
 
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .menu(&menu)
-        .tooltip("nowbar")
+        .tooltip("Notchly")
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| handle_menu_event(app, event.id().as_ref()))
         .on_tray_icon_event(|tray, event| {

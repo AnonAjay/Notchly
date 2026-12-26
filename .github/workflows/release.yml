@@ -52,9 +52,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
-          releaseName: 'nowbar v__VERSION__'
+          releaseName: 'Notchly v__VERSION__'
           releaseBody: |
-            Cross-platform unsigned builds for **nowbar v__VERSION__**.
+            Cross-platform unsigned builds for **Notchly v__VERSION__**.
 
             - **Windows**: `.exe` (NSIS installer) or `.msi`
             - **macOS (Apple Silicon)**: `*_aarch64.dmg`

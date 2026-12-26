@@ -8,8 +8,8 @@ import { useSettings } from "../hooks/useSettings";
 import { mediaApi } from "../services/mediaApi";
 
 /**
- * Standalone frameless dark obsidian Settings window (`580 × 430`).
- * Changes sync live to the top-center minibar with zero interruption.
+ * Standalone frameless dark Settings window (`580 × 430`, 95% opaque).
+ * Changes sync live to the top-center bar with zero interruption.
  */
 export function SettingsWindow() {
   const { settings, updateSetting, resetSettings } = useSettings();
@@ -35,24 +35,18 @@ export function SettingsWindow() {
 
   return (
     <div className="w-screen h-screen bg-transparent overflow-hidden">
-      <div className="w-full h-full flex flex-col rounded-2xl overflow-hidden bg-zinc-950/94 backdrop-blur-2xl border border-white/14 text-white">
+      <div className="w-full h-full flex flex-col rounded-2xl overflow-hidden bg-[#0b0b0e]/95 backdrop-blur-2xl border border-white/14 text-white">
         {/* Draggable custom titlebar */}
         <header
           data-tauri-drag-region
           className="h-[42px] shrink-0 px-4 flex items-center justify-between border-b border-white/[0.08] select-none"
         >
-          <div
+          <span
             data-tauri-drag-region
-            className="flex items-center gap-2 text-[12px] font-medium text-white/75"
+            className="text-[12.5px] font-semibold text-white/90"
           >
-            <span data-tauri-drag-region className="font-semibold text-white">
-              nowbar
-            </span>
-            <span data-tauri-drag-region className="text-white/25">
-              /
-            </span>
-            <span data-tauri-drag-region>Settings</span>
-          </div>
+            Settings
+          </span>
 
           <button
             type="button"
@@ -64,7 +58,7 @@ export function SettingsWindow() {
           </button>
         </header>
 
-        {/* Apple / Wispr Flow two-pane body */}
+        {/* Two-pane body */}
         <div className="flex flex-1 min-h-0">
           <SettingsSidebar active={tab} onSelect={setTab} />
 

@@ -28,20 +28,20 @@ export function BehaviorTab({
         <h2 className="text-[14px] font-semibold text-white tracking-[-0.01em]">
           Behavior
         </h2>
-        <p className="text-[11.5px] text-white/45 mt-0.5">
-          Control how the overlay expands, hides, and stays layered.
+        <p className="text-[11px] text-white/30 mt-0.5">
+          Control how Notchly responds.
         </p>
       </div>
 
       <div className="flex flex-col divide-y divide-white/[0.07] border border-white/[0.08] rounded-xl bg-white/[0.025] px-3.5">
-        {/* Expand trigger */}
+        {/* Open on */}
         <div className="flex items-center justify-between gap-4 py-3.5">
           <div>
             <div className="text-[12.5px] font-medium text-white/90">
-              Expand mainbar on
+              Open on
             </div>
-            <div className="text-[11px] text-white/40">
-              Choose whether hovering or clicking the notch opens controls
+            <div className="text-[10.5px] text-white/30">
+              Expand trigger
             </div>
           </div>
 
@@ -66,31 +66,31 @@ export function BehaviorTab({
           </div>
         </div>
 
-        {/* Hide when idle */}
+        {/* Auto-hide */}
         <div className="flex items-center justify-between gap-4 py-3.5">
           <div>
             <div className="text-[12.5px] font-medium text-white/90">
-              Hide when idle
+              Auto-hide
             </div>
-            <div className="text-[11px] text-white/40">
-              Completely hide the top sliver when no media app is open
+            <div className="text-[10.5px] text-white/30">
+              Hide when nothing plays
             </div>
           </div>
           <ToggleSwitch
-            ariaLabel="Hide when idle"
+            ariaLabel="Auto-hide"
             checked={settings.hideWhenIdle}
             onChange={() => onUpdate("hideWhenIdle", !settings.hideWhenIdle)}
           />
         </div>
 
-        {/* Pin on top */}
+        {/* Always on top */}
         <div className="flex items-center justify-between gap-4 py-3.5">
           <div>
             <div className="text-[12.5px] font-medium text-white/90">
               Always on top
             </div>
-            <div className="text-[11px] text-white/40">
-              Keep nowbar floating above other open windows
+            <div className="text-[10.5px] text-white/30">
+              Float over other windows
             </div>
           </div>
           <ToggleSwitch

@@ -91,7 +91,7 @@ pub fn open_settings(app: &AppHandle) -> Result<(), String> {
         SETTINGS_LABEL,
         WebviewUrl::App("index.html?view=settings".into()),
     )
-    .title("nowbar Settings")
+    .title("Notchly Settings")
     .inner_size(SETTINGS_WIDTH, SETTINGS_HEIGHT)
     .decorations(false)
     .transparent(true)

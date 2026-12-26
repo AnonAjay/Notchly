@@ -11,8 +11,8 @@ export function AboutTab({ onReset }: AboutTabProps) {
         <h2 className="text-[14px] font-semibold text-white tracking-[-0.01em]">
           About
         </h2>
-        <p className="text-[11.5px] text-white/45 mt-0.5">
-          Native OS media overlay powered by Tauri v2.
+        <p className="text-[11px] text-white/30 mt-0.5">
+          Native desktop media bar.
         </p>
       </div>
 
@@ -22,26 +22,25 @@ export function AboutTab({ onReset }: AboutTabProps) {
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-[14px] font-semibold text-white">nowbar</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[9.5px] font-medium bg-white/10 text-white/70 tabular-nums">
+            <span className="text-[14px] font-semibold text-white">Notchly</span>
+            <span className="px-1.5 py-0.5 rounded-full text-[9.5px] font-medium bg-white/10 text-white/65 tabular-nums">
               v0.1.0
             </span>
           </div>
-          <p className="text-[11.5px] text-white/50 mt-0.5 leading-relaxed">
-            Zero-API, zero-OAuth desktop media control using Windows SMTC + WASAPI
-            and macOS AppleScript.
+          <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">
+            Built-in OS media controls—no logins or API keys.
           </p>
         </div>
       </div>
 
       <div className="mt-3 border border-white/[0.08] rounded-xl bg-white/[0.025] divide-y divide-white/[0.07] px-3.5 text-[11.5px]">
         <div className="flex items-center justify-between py-2.5">
-          <span className="text-white/50">Storage</span>
+          <span className="text-white/40">Storage</span>
           <span className="text-white/80 font-medium">Local only</span>
         </div>
         <div className="flex items-center justify-between py-2.5">
-          <span className="text-white/50">Audio reactivity</span>
-          <span className="text-white/80 font-medium">RMS + Peak AGC</span>
+          <span className="text-white/40">Visualizer</span>
+          <span className="text-white/80 font-medium">Audio reactive</span>
         </div>
       </div>
 
@@ -49,10 +48,10 @@ export function AboutTab({ onReset }: AboutTabProps) {
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-white/45 hover:text-white/90 hover:bg-white/[0.07] transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-white/40 hover:text-white/90 hover:bg-white/[0.07] transition cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" strokeWidth={2} />
-          <span>Reset all settings</span>
+          <span>Reset all</span>
         </button>
       </div>
     </div>

@@ -1,8 +1,8 @@
-# nowbar
+# Notchly
 
 A sleek, frameless, always-on-top desktop media overlay for **Windows** and **macOS**.
 
-`nowbar` reads playback metadata and dispatches transport controls directly through OS-level media APIs—no Web APIs, no OAuth, and no API keys required.
+`Notchly` reads playback metadata and dispatches transport controls directly through OS-level media APIs—no Web APIs, no OAuth, and no API keys required.
 
 ## Features
 
@@ -54,14 +54,14 @@ Release artifacts are published automatically when a `v*` git tag is pushed (via
 
 ### macOS (Gatekeeper)
 
-1. Open the downloaded `.dmg` (`aarch64` for Apple Silicon, `x64` for Intel) and drag **nowbar.app** to `/Applications`.
+1. Open the downloaded `.dmg` (`aarch64` for Apple Silicon, `x64` for Intel) and drag **Notchly.app** to `/Applications`.
 2. Remove the quarantine attribute in Terminal:
 
 ```bash
-xattr -cr /Applications/nowbar.app
+xattr -cr /Applications/Notchly.app
 ```
 
-3. Launch **nowbar**. On first control of Spotify or Apple Music, macOS will ask for Automation permission—click **OK**.
+3. Launch **Notchly**. On first control of Spotify or Apple Music, macOS will ask for Automation permission—click **OK**.
 
 ## Project Structure
 

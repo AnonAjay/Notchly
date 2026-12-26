@@ -54,7 +54,7 @@ export function CollapsedNotch({
   if (!hasMedia) {
     return (
       <div
-        aria-label="nowbar idle"
+        aria-label="Notchly idle"
         className="h-[6px] w-[62px] rounded-b-full bg-zinc-900/78 border-x border-b border-white/20 backdrop-blur-xl transition-all duration-200 hover:h-[10px] hover:bg-zinc-900/92"
       />
     );
