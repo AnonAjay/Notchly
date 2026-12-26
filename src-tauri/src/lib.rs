@@ -7,10 +7,28 @@ mod tray;
 mod window;
 
 use state::AppState;
+use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+
+    // Register single-instance first so duplicate launches exit before creating
+    // another tray icon, overlay window, or audio loopback thread.
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            let always_on_top = app.state::<AppState>().always_on_top();
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.show();
+                window::enforce_overlay_state(&win, always_on_top);
+                let _ = win.set_focus();
+            }
+            tray::refresh_menu(app);
+        }));
+    }
+
+    builder
         .manage(AppState::default())
         .setup(|app| {
             window::setup(app.handle());
