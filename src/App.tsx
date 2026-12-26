@@ -21,6 +21,10 @@ export function App() {
     nextTrack,
     prevTrack,
     seekTo,
+    toggleShuffle,
+    cycleRepeat,
+    setVolume,
+    toggleMute,
     setSourceMode,
   } = useMediaSession();
 
@@ -217,6 +221,10 @@ export function App() {
             onNext={() => void nextTrack()}
             onPrev={() => void prevTrack()}
             onSeek={(ms) => void seekTo(ms)}
+            onToggleShuffle={() => void toggleShuffle()}
+            onCycleRepeat={() => void cycleRepeat()}
+            onChangeVolume={(vol) => void setVolume(vol)}
+            onToggleMute={() => void toggleMute()}
             onScrubChange={setIsScrubbing}
           />
         </div>

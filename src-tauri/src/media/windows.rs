@@ -1,5 +1,6 @@
 use super::app_names::{friendly_app_name, is_browser, is_dedicated_music_player};
 use super::types::{ControlAction, SessionInfo, SourceMode, TrackInfo};
+use super::volume_windows;
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -10,6 +11,7 @@ use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSessionMediaProperties as SmtcMediaProps,
     GlobalSystemMediaTransportControlsSessionPlaybackStatus as PlaybackStatus,
 };
+use windows::Media::MediaPlaybackAutoRepeatMode as RepeatMode;
 use windows::Storage::Streams::{DataReader, IInputStream};
 use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 
@@ -225,6 +227,35 @@ pub fn get_sessions() -> Result<Vec<SessionInfo>, String> {
     Ok(result)
 }
 
+fn read_playback_extras(session: &SmtcSession, source_id: &str) -> (Option<bool>, String, bool, bool, Option<f32>, Option<bool>) {
+    let mut shuffle_active = None;
+    let mut repeat_mode = "off".to_string();
+    let mut can_shuffle = false;
+    let mut can_repeat = false;
+
+    if let Ok(info) = session.GetPlaybackInfo() {
+        if let Ok(controls) = info.Controls() {
+            can_shuffle = controls.IsShuffleEnabled().unwrap_or(false);
+            can_repeat = controls.IsRepeatEnabled().unwrap_or(false);
+        }
+        if let Ok(shuffle_ref) = info.IsShuffleActive() {
+            shuffle_active = shuffle_ref.Value().ok();
+        }
+        if let Ok(repeat_ref) = info.AutoRepeatMode() {
+            if let Ok(mode) = repeat_ref.Value() {
+                repeat_mode = match mode {
+                    RepeatMode::List => "all".to_string(),
+                    RepeatMode::Track => "one".to_string(),
+                    _ => "off".to_string(),
+                };
+            }
+        }
+    }
+
+    let (volume, is_muted) = volume_windows::get_volume_state(source_id);
+    (shuffle_active, repeat_mode, can_shuffle, can_repeat, volume, is_muted)
+}
+
 pub fn get_track(mode: &SourceMode) -> Result<Option<TrackInfo>, String> {
     let manager = request_manager()?;
     let Some(session) = select_session(&manager, mode) else {
@@ -255,6 +286,8 @@ pub fn get_track(mode: &SourceMode) -> Result<Option<TrackInfo>, String> {
 
     let artwork_url_or_base64 = read_thumbnail_data_url(&props);
     let (duration_ms, position_ms) = compute_timeline_ms(&session, is_playing);
+    let (shuffle_active, repeat_mode, can_shuffle, can_repeat, volume, is_muted) =
+        read_playback_extras(&session, &source_id);
 
     Ok(Some(TrackInfo {
         source_app,
@@ -266,6 +299,12 @@ pub fn get_track(mode: &SourceMode) -> Result<Option<TrackInfo>, String> {
         duration_ms,
         position_ms,
         is_playing,
+        shuffle_active,
+        repeat_mode,
+        can_shuffle,
+        can_repeat,
+        volume,
+        is_muted,
     }))
 }
 
@@ -304,6 +343,51 @@ pub fn send_control(mode: &SourceMode, action: ControlAction) -> Result<bool, St
                 .map_err(|e| format!("TryChangePlaybackPositionAsync failed: {e}"))?
                 .get()
                 .map_err(|e| format!("SeekTo failed: {e}"))?
+        }
+        ControlAction::ToggleShuffle => {
+            let current = session
+                .GetPlaybackInfo()
+                .ok()
+                .and_then(|info| info.IsShuffleActive().ok())
+                .and_then(|r| r.Value().ok())
+                .unwrap_or(false);
+            session
+                .TryChangeShuffleActiveAsync(!current)
+                .map_err(|e| format!("TryChangeShuffleActiveAsync failed: {e}"))?
+                .get()
+                .map_err(|e| format!("ToggleShuffle failed: {e}"))?
+        }
+        ControlAction::CycleRepeat => {
+            let current = session
+                .GetPlaybackInfo()
+                .ok()
+                .and_then(|info| info.AutoRepeatMode().ok())
+                .and_then(|r| r.Value().ok())
+                .unwrap_or(RepeatMode::None);
+            let next = match current {
+                RepeatMode::None => RepeatMode::List,
+                RepeatMode::List => RepeatMode::Track,
+                _ => RepeatMode::None,
+            };
+            session
+                .TryChangeAutoRepeatModeAsync(next)
+                .map_err(|e| format!("TryChangeAutoRepeatModeAsync failed: {e}"))?
+                .get()
+                .map_err(|e| format!("CycleRepeat failed: {e}"))?
+        }
+        ControlAction::SetVolume(volume) => {
+            let source_id = session
+                .SourceAppUserModelId()
+                .map(|s| s.to_string())
+                .unwrap_or_default();
+            volume_windows::set_volume(&source_id, volume)?
+        }
+        ControlAction::ToggleMute => {
+            let source_id = session
+                .SourceAppUserModelId()
+                .map(|s| s.to_string())
+                .unwrap_or_default();
+            volume_windows::toggle_mute(&source_id)?
         }
     };
 

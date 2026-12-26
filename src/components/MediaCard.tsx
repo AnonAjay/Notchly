@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronDown, ChevronLeft } from "lucide-react";
 import { AlbumDeck } from "./AlbumDeck";
+import { BottomControlStrip } from "./BottomControlStrip";
 import { LiveAppsView } from "./LiveAppsView";
 import { PlaybackControls } from "./PlaybackControls";
 import { ProgressBar } from "./ProgressBar";
@@ -26,13 +27,18 @@ interface MediaCardProps {
   onNext: () => void;
   onPrev: () => void;
   onSeek: (positionMs: number) => void;
+  onToggleShuffle: () => void;
+  onCycleRepeat: () => void;
+  onChangeVolume: (volume: number) => void;
+  onToggleMute: () => void;
   onScrubChange?: (scrubbing: boolean) => void;
 }
 
 /**
- * Slim flush top-edge mainbar (`396 × 88`) with straight top/side walls,
- * neutral dark frosted glass, interactive AlbumDeck card-fan, Live Apps view,
- * and consistent 3-button utility controls (Pin, Settings, Collapse arrow).
+ * Slim flush top-edge mainbar (`396px` wide) with straight top/side walls:
+ * - Compact default: AlbumDeck + Title/Artist + centered transport + ProgressBar with drawer arrow.
+ * - Sub-drawer open (arrow toggled): unfolds Shuffle/Repeat (left), Per-app Volume (center),
+ *   and Pin/Settings (right) smoothly downward.
  */
 export function MediaCard({
   track,
@@ -50,30 +56,56 @@ export function MediaCard({
   onNext,
   onPrev,
   onSeek,
+  onToggleShuffle,
+  onCycleRepeat,
+  onChangeVolume,
+  onToggleMute,
   onScrubChange,
 }: MediaCardProps) {
   const [view, setView] = useState<MainbarView>("player");
+  const [controlsOpen, setControlsOpen] = useState(false);
   const isPlaying = track?.is_playing ?? false;
 
-  // Return cleanly to the player view whenever the drawer collapses.
+  // Return cleanly to the compact player view whenever the overlay collapses.
   useEffect(() => {
-    if (!isExpanded && view !== "player") {
-      const t = window.setTimeout(() => setView("player"), 220);
+    if (!isExpanded && (view !== "player" || controlsOpen)) {
+      const t = window.setTimeout(() => {
+        setView("player");
+        setControlsOpen(false);
+      }, 220);
       return () => window.clearTimeout(t);
     }
-  }, [isExpanded, view]);
+  }, [isExpanded, view, controlsOpen]);
 
   const handleToggleSettings = () => {
     setView((prev) => (prev === "settings" ? "player" : "settings"));
   };
 
+  const drawerArrow = (
+    <button
+      type="button"
+      aria-label={controlsOpen ? "Hide controls" : "More controls"}
+      title={controlsOpen ? "Hide controls" : "More controls"}
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={() => setControlsOpen((prev) => !prev)}
+      className="w-5 h-5 rounded-full flex items-center justify-center text-white/45 hover:text-white hover:bg-white/12 transition cursor-pointer shrink-0 ml-0.5"
+    >
+      <ChevronDown
+        className={`w-3.5 h-3.5 transition-transform duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          controlsOpen ? "rotate-180 text-white/85" : ""
+        }`}
+        strokeWidth={2.2}
+      />
+    </button>
+  );
+
   return (
-    <div className="relative w-[396px] h-[88px] rounded-t-none rounded-b-2xl bg-zinc-950/90 backdrop-blur-2xl border-x border-b border-white/14 shadow-[0_12px_32px_rgba(0,0,0,0.55)] px-3.5 pt-2 pb-2 flex flex-col justify-between gap-1 overflow-hidden">
+    <div className="relative w-[396px] rounded-t-none rounded-b-2xl bg-zinc-950/90 backdrop-blur-2xl border-x border-b border-white/14 shadow-[0_12px_32px_rgba(0,0,0,0.55)] px-3.5 pt-2.5 pb-2 flex flex-col gap-1.5 overflow-hidden transition-all duration-260 ease-[cubic-bezier(0.16,1,0.3,1)]">
       {view === "player" && (
         <>
-          {/* Main row: interactive AlbumDeck + metadata + utility/transport stack */}
+          {/* Main row: interactive AlbumDeck + Title/Artist + vertically centered controls */}
           <div
-            className={`drawer-stage flex items-center gap-3 min-w-0 flex-1 ${isExpanded ? "is-open" : ""}`}
+            className={`drawer-stage flex items-center gap-3 min-w-0 h-[48px] ${isExpanded ? "is-open" : ""}`}
             style={{ transitionDelay: "35ms" }}
           >
             <div className="pl-2.5">
@@ -88,26 +120,17 @@ export function MediaCard({
 
             <TrackInfoDisplay track={track} />
 
-            <div className="flex flex-col items-end justify-between h-[46px] shrink-0">
-              <UtilityButtons
-                alwaysOnTop={alwaysOnTop}
-                onTogglePin={onTogglePin}
-                onOpenSettings={handleToggleSettings}
-                onCollapse={onCollapse}
+            {track && (
+              <PlaybackControls
+                isPlaying={isPlaying}
+                onTogglePlay={onTogglePlay}
+                onNext={onNext}
+                onPrev={onPrev}
               />
-
-              {track && (
-                <PlaybackControls
-                  isPlaying={isPlaying}
-                  onTogglePlay={onTogglePlay}
-                  onNext={onNext}
-                  onPrev={onPrev}
-                />
-              )}
-            </div>
+            )}
           </div>
 
-          {/* Slim bottom progress bar */}
+          {/* Seek bar with drawer toggle arrow at extreme right */}
           <div
             className={`drawer-stage ${isExpanded ? "is-open" : ""}`}
             style={{ transitionDelay: "75ms" }}
@@ -116,7 +139,34 @@ export function MediaCard({
               positionMs={positionMs}
               durationMs={track?.duration_ms ?? 0}
               enabled={Boolean(track)}
+              trailing={drawerArrow}
               onSeek={onSeek}
+              onScrubChange={onScrubChange}
+            />
+          </div>
+
+          {/* Collapsible bottom control drawer */}
+          <div
+            className={`overflow-hidden transition-all duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              controlsOpen
+                ? "max-h-[42px] opacity-100 mt-0.5"
+                : "max-h-0 opacity-0 mt-0 pointer-events-none"
+            }`}
+          >
+            <BottomControlStrip
+              shuffleActive={track?.shuffle_active ?? null}
+              repeatMode={track?.repeat_mode ?? "off"}
+              canShuffle={track?.can_shuffle ?? false}
+              canRepeat={track?.can_repeat ?? false}
+              volume={track?.volume ?? null}
+              isMuted={track?.is_muted ?? null}
+              alwaysOnTop={alwaysOnTop}
+              onToggleShuffle={onToggleShuffle}
+              onCycleRepeat={onCycleRepeat}
+              onChangeVolume={onChangeVolume}
+              onToggleMute={onToggleMute}
+              onTogglePin={onTogglePin}
+              onOpenSettings={handleToggleSettings}
               onScrubChange={onScrubChange}
             />
           </div>
@@ -124,22 +174,24 @@ export function MediaCard({
       )}
 
       {view === "apps" && (
-        <LiveAppsView
-          sessions={sessions}
-          activeTrack={track}
-          lockedSourceId={lockedSourceId}
-          alwaysOnTop={alwaysOnTop}
-          onBack={() => setView("player")}
-          onToggleLock={onSelectSource}
-          onOpenApp={onOpenApp}
-          onTogglePin={onTogglePin}
-          onOpenSettings={handleToggleSettings}
-          onCollapse={onCollapse}
-        />
+        <div className="h-[72px]">
+          <LiveAppsView
+            sessions={sessions}
+            activeTrack={track}
+            lockedSourceId={lockedSourceId}
+            alwaysOnTop={alwaysOnTop}
+            onBack={() => setView("player")}
+            onToggleLock={onSelectSource}
+            onOpenApp={onOpenApp}
+            onTogglePin={onTogglePin}
+            onOpenSettings={handleToggleSettings}
+            onCollapse={onCollapse}
+          />
+        </div>
       )}
 
       {view === "settings" && (
-        <div className="w-full h-full flex flex-col justify-between gap-1.5">
+        <div className="h-[72px] w-full flex flex-col justify-between gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"

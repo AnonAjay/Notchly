@@ -83,6 +83,12 @@ end tell
         duration_ms,
         position_ms: clamp_pos(position_ms, duration_ms),
         is_playing: parts[0].eq_ignore_ascii_case("playing"),
+        shuffle_active: None,
+        repeat_mode: "off".to_string(),
+        can_shuffle: true,
+        can_repeat: true,
+        volume: None,
+        is_muted: None,
     })
 }
 
@@ -126,6 +132,12 @@ end tell
         duration_ms,
         position_ms: clamp_pos(position_ms, duration_ms),
         is_playing: parts[0].eq_ignore_ascii_case("playing"),
+        shuffle_active: None,
+        repeat_mode: "off".to_string(),
+        can_shuffle: true,
+        can_repeat: true,
+        volume: None,
+        is_muted: None,
     })
 }
 
@@ -226,6 +238,19 @@ pub fn send_control(mode: &SourceMode, action: ControlAction) -> Result<bool, St
             let secs = (position_ms as f64) / 1000.0;
             format!("set player position to {secs:.3}")
         }
+        ControlAction::ToggleShuffle => "set shuffling to not shuffling".to_string(),
+        ControlAction::CycleRepeat => {
+            if app_name == "Spotify" {
+                "set repeating to not repeating".to_string()
+            } else {
+                "set song repeat to one".to_string()
+            }
+        }
+        ControlAction::SetVolume(volume) => {
+            let pct = (volume.clamp(0.0, 1.0) * 100.0).round() as u32;
+            format!("set sound volume to {pct}")
+        }
+        ControlAction::ToggleMute => "set sound volume to 0".to_string(),
     };
 
     let script = format!(r#"tell application "{app_name}" to {command}"#);

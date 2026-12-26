@@ -7,6 +7,7 @@ interface ProgressBarProps {
   enabled: boolean;
   accentColor?: string;
   accentGlow?: string;
+  trailing?: React.ReactNode;
   onSeek: (positionMs: number) => void;
   onScrubChange?: (scrubbing: boolean) => void;
 }
@@ -20,6 +21,7 @@ export function ProgressBar({
   enabled,
   accentColor = "rgb(224, 231, 255)",
   accentGlow = "rgba(255, 255, 255, 0.55)",
+  trailing,
   onSeek,
   onScrubChange,
 }: ProgressBarProps) {
@@ -117,6 +119,8 @@ export function ProgressBar({
       <span className="text-[9.5px] leading-none tabular-nums text-white/45 w-7 text-right shrink-0">
         {canSeek ? formatTime(durationMs) : "0:00"}
       </span>
+
+      {trailing}
     </div>
   );
 }

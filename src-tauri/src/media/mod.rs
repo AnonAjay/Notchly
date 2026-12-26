@@ -2,6 +2,8 @@ mod app_names;
 mod types;
 
 #[cfg(target_os = "windows")]
+mod volume_windows;
+#[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]
 use windows as platform;

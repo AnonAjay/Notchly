@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaApi } from "../services/mediaApi";
-import type { SessionInfo, SourceMode, TrackInfo } from "../types/media";
+import type { RepeatMode, SessionInfo, SourceMode, TrackInfo } from "../types/media";
 import { isTauriRuntime } from "../utils/isTauri";
 import { usePlaybackProgress } from "./usePlaybackProgress";
 
@@ -16,6 +16,10 @@ interface MediaSessionState {
   nextTrack: () => Promise<void>;
   prevTrack: () => Promise<void>;
   seekTo: (positionMs: number) => Promise<void>;
+  toggleShuffle: () => Promise<void>;
+  cycleRepeat: () => Promise<void>;
+  setVolume: (volume: number) => Promise<void>;
+  toggleMute: () => Promise<void>;
   setSourceMode: (mode: SourceMode) => Promise<void>;
 }
 
@@ -28,6 +32,7 @@ export function useMediaSession(): MediaSessionState {
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [sourceMode, setSourceModeState] = useState<SourceMode>({ mode: "auto" });
   const [error, setError] = useState<string | null>(null);
+  const volumeLockUntilRef = useRef<number>(0);
 
   const {
     positionMs,
@@ -45,7 +50,16 @@ export function useMediaSession(): MediaSessionState {
         mediaApi.getSessions().catch(() => null),
       ]);
       setError(null);
-      setTrack(next);
+      setTrack((prev) => {
+        if (next && prev && performance.now() < volumeLockUntilRef.current) {
+          return {
+            ...next,
+            volume: prev.volume,
+            is_muted: prev.is_muted,
+          };
+        }
+        return next;
+      });
       if (sessionList) setSessions(sessionList);
       syncFromTrack(next);
     } catch (err) {
@@ -139,6 +153,73 @@ export function useMediaSession(): MediaSessionState {
     [clearSeekLock, lockSeek, poll]
   );
 
+  const toggleShuffle = useCallback(async () => {
+    if (!isTauriRuntime()) return;
+    setTrack((prev) =>
+      prev
+        ? { ...prev, shuffle_active: !(prev.shuffle_active ?? false) }
+        : prev
+    );
+    try {
+      await mediaApi.toggleShuffle();
+      window.setTimeout(() => void poll(), 200);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      void poll();
+    }
+  }, [poll]);
+
+  const cycleRepeat = useCallback(async () => {
+    if (!isTauriRuntime()) return;
+    setTrack((prev) => {
+      if (!prev) return prev;
+      const nextMode: RepeatMode =
+        prev.repeat_mode === "off"
+          ? "all"
+          : prev.repeat_mode === "all"
+            ? "one"
+            : "off";
+      return { ...prev, repeat_mode: nextMode };
+    });
+    try {
+      await mediaApi.cycleRepeat();
+      window.setTimeout(() => void poll(), 200);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      void poll();
+    }
+  }, [poll]);
+
+  const setVolume = useCallback(async (volume: number) => {
+    if (!isTauriRuntime()) return;
+    const clamped = Math.min(Math.max(volume, 0), 1);
+    volumeLockUntilRef.current = performance.now() + 900;
+    setTrack((prev) =>
+      prev
+        ? { ...prev, volume: clamped, is_muted: clamped <= 0.001 ? true : false }
+        : prev
+    );
+    try {
+      await mediaApi.setVolume(clamped);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  const toggleMute = useCallback(async () => {
+    if (!isTauriRuntime()) return;
+    volumeLockUntilRef.current = performance.now() + 900;
+    setTrack((prev) =>
+      prev ? { ...prev, is_muted: !(prev.is_muted ?? false) } : prev
+    );
+    try {
+      await mediaApi.toggleMute();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      void poll();
+    }
+  }, [poll]);
+
   const setSourceMode = useCallback(
     async (mode: SourceMode) => {
       if (!isTauriRuntime()) return;
@@ -163,6 +244,10 @@ export function useMediaSession(): MediaSessionState {
     nextTrack,
     prevTrack,
     seekTo,
+    toggleShuffle,
+    cycleRepeat,
+    setVolume,
+    toggleMute,
     setSourceMode,
   };
 }

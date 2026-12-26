@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Unified track metadata returned to the frontend across all OS backends.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TrackInfo {
     pub source_app: String,
     pub source_id: String,
@@ -12,6 +12,12 @@ pub struct TrackInfo {
     pub duration_ms: u64,
     pub position_ms: u64,
     pub is_playing: bool,
+    pub shuffle_active: Option<bool>,
+    pub repeat_mode: String,
+    pub can_shuffle: bool,
+    pub can_repeat: bool,
+    pub volume: Option<f32>,
+    pub is_muted: Option<bool>,
 }
 
 /// Summary of an active media session reported by the OS.
@@ -32,11 +38,15 @@ pub enum SourceMode {
     Locked(String),
 }
 
-/// Transport control action dispatched to the active OS media session.
+/// Transport and per-app control actions dispatched to the active OS media session.
 #[derive(Debug, Clone, Copy)]
 pub enum ControlAction {
     TogglePlay,
     NextTrack,
     PrevTrack,
     SeekTo(u64),
+    ToggleShuffle,
+    CycleRepeat,
+    SetVolume(f32),
+    ToggleMute,
 }

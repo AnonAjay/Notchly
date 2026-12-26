@@ -115,3 +115,43 @@ pub fn toggle_always_on_top(app: AppHandle, state: State<'_, AppState>) -> bool 
 pub fn open_media_app(source_id: String) -> Result<bool, String> {
     media::open_app(&source_id)
 }
+
+#[tauri::command]
+pub async fn toggle_shuffle(state: State<'_, AppState>) -> Result<bool, String> {
+    let mode = state.source_mode();
+    tauri::async_runtime::spawn_blocking(move || {
+        media::send_control(&mode, ControlAction::ToggleShuffle)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {e}"))?
+}
+
+#[tauri::command]
+pub async fn cycle_repeat(state: State<'_, AppState>) -> Result<bool, String> {
+    let mode = state.source_mode();
+    tauri::async_runtime::spawn_blocking(move || {
+        media::send_control(&mode, ControlAction::CycleRepeat)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {e}"))?
+}
+
+#[tauri::command]
+pub async fn set_volume(state: State<'_, AppState>, volume: f32) -> Result<bool, String> {
+    let mode = state.source_mode();
+    tauri::async_runtime::spawn_blocking(move || {
+        media::send_control(&mode, ControlAction::SetVolume(volume))
+    })
+    .await
+    .map_err(|e| format!("Task join error: {e}"))?
+}
+
+#[tauri::command]
+pub async fn toggle_mute(state: State<'_, AppState>) -> Result<bool, String> {
+    let mode = state.source_mode();
+    tauri::async_runtime::spawn_blocking(move || {
+        media::send_control(&mode, ControlAction::ToggleMute)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {e}"))?
+}

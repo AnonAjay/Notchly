@@ -69,6 +69,26 @@ export const mediaApi = {
     return invoke<boolean>("open_media_app", { sourceId });
   },
 
+  async toggleShuffle(): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invoke<boolean>("toggle_shuffle");
+  },
+
+  async cycleRepeat(): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invoke<boolean>("cycle_repeat");
+  },
+
+  async setVolume(volume: number): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invoke<boolean>("set_volume", { volume });
+  },
+
+  async toggleMute(): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invoke<boolean>("toggle_mute");
+  },
+
   onSourceModeChanged(
     handler: (mode: SourceMode) => void
   ): Promise<UnlistenFn | undefined> {

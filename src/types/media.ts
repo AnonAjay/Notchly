@@ -1,3 +1,5 @@
+export type RepeatMode = "off" | "all" | "one";
+
 export interface TrackInfo {
   source_app: string;
   source_id: string;
@@ -8,6 +10,12 @@ export interface TrackInfo {
   duration_ms: number;
   position_ms: number;
   is_playing: boolean;
+  shuffle_active: boolean | null;
+  repeat_mode: RepeatMode;
+  can_shuffle: boolean;
+  can_repeat: boolean;
+  volume: number | null;
+  is_muted: boolean | null;
 }
 
 export interface SessionInfo {
