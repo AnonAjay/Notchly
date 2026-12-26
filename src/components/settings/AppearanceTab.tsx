@@ -52,11 +52,26 @@ export function AppearanceTab({
 
   return (
     <div className="flex flex-col h-full">
-      <div className="mb-3.5">
-        <h2 className={`text-[14px] font-semibold tracking-[-0.01em] ${titleCls}`}>
-          Appearance
-        </h2>
-        <p className={`text-[11px] mt-0.5 ${subCls}`}>Changes apply live.</p>
+      <div className="mb-3.5 flex items-start justify-between gap-3">
+        <div>
+          <h2 className={`text-[14px] font-semibold tracking-[-0.01em] ${titleCls}`}>
+            Appearance
+          </h2>
+          <p className={`text-[11px] mt-0.5 ${subCls}`}>Changes apply live.</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onReset}
+          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] font-medium transition cursor-pointer shrink-0 ${
+            isLight
+              ? "text-zinc-500 hover:text-zinc-950 hover:bg-black/[0.06]"
+              : "text-white/40 hover:text-white/90 hover:bg-white/[0.07]"
+          }`}
+        >
+          <RotateCcw className="w-3 h-3" strokeWidth={2} />
+          <span>Reset</span>
+        </button>
       </div>
 
       <div className={`flex flex-col divide-y border rounded-xl px-3.5 ${cardCls}`}>
@@ -215,21 +230,6 @@ export function AppearanceTab({
             })}
           </div>
         </div>
-      </div>
-
-      <div className="mt-auto pt-2.5 flex justify-end">
-        <button
-          type="button"
-          onClick={onReset}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
-            isLight
-              ? "text-zinc-500 hover:text-zinc-950 hover:bg-black/[0.06]"
-              : "text-white/40 hover:text-white/90 hover:bg-white/[0.07]"
-          }`}
-        >
-          <RotateCcw className="w-3 h-3" strokeWidth={2} />
-          <span>Reset</span>
-        </button>
       </div>
     </div>
   );

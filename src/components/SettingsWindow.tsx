@@ -123,9 +123,7 @@ export function SettingsWindow() {
                 onTogglePin={handleTogglePin}
               />
             )}
-            {tab === "about" && (
-              <AboutTab isLight={isLight} onReset={resetSettings} />
-            )}
+            {tab === "about" && <AboutTab isLight={isLight} />}
           </section>
         </div>
       </div>
