@@ -10,6 +10,7 @@ const MENU_TOGGLE_VISIBILITY: &str = "toggle-visibility";
 const MENU_PIN_ON_TOP: &str = "pin-on-top";
 const MENU_SOURCE_AUTO: &str = "source-auto";
 const MENU_SOURCE_PREFIX: &str = "source-app:";
+const MENU_SETTINGS: &str = "open-settings";
 const MENU_QUIT: &str = "quit";
 
 fn build_menu(
@@ -61,6 +62,8 @@ fn build_menu(
 
     let separator_top = PredefinedMenuItem::separator(app)?;
     let separator_bottom = PredefinedMenuItem::separator(app)?;
+    let settings_item =
+        MenuItem::with_id(app, MENU_SETTINGS, "Settings…", true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, MENU_QUIT, "Quit nowbar", true, None::<&str>)?;
 
     Menu::with_items(
@@ -71,6 +74,7 @@ fn build_menu(
             &separator_top,
             &source_submenu,
             &separator_bottom,
+            &settings_item,
             &quit_item,
         ],
     )
@@ -123,6 +127,9 @@ fn handle_menu_event(app: &AppHandle, id: &str) {
             let _ = app.state::<AppState>().set_source_mode(SourceMode::Auto);
             let _ = app.emit("source-mode-changed", SourceMode::Auto);
             refresh_menu(app);
+        }
+        MENU_SETTINGS => {
+            let _ = window::open_settings(app);
         }
         MENU_QUIT => app.exit(0),
         other if other.starts_with(MENU_SOURCE_PREFIX) => {

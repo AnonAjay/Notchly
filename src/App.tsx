@@ -6,7 +6,9 @@ import { useArtworkColor } from "./hooks/useArtworkColor";
 import { useAudioLevel } from "./hooks/useAudioLevel";
 import { useMediaSession } from "./hooks/useMediaSession";
 import { useNotchHover } from "./hooks/useNotchHover";
+import { useSettings } from "./hooks/useSettings";
 import { mediaApi } from "./services/mediaApi";
+import { hexToGlow } from "./types/settings";
 import { resolveAppBrand } from "./utils/appBrands";
 
 const DEFAULT_NOTCH_WIDTH_PX = 96;
@@ -29,12 +31,14 @@ export function App() {
     setSourceMode,
   } = useMediaSession();
 
+  const { settings } = useSettings();
   const hasMedia = Boolean(track) || sessions.length > 0;
   const isPlaying = track?.is_playing ?? false;
-  const audioBands = useAudioLevel(isPlaying);
+  const audioBands = useAudioLevel(isPlaying && settings.reactiveLines);
   const wingLengthDrive = audioBands.level;
   const glowIntensity = audioBands.level;
-  const { isExpanded, setHovered, setIsScrubbing, collapseNow } = useNotchHover(hasMedia);
+  const { isExpanded, setHovered, setIsScrubbing, openNow, collapseNow } =
+    useNotchHover(hasMedia, settings.expandTrigger);
 
   const [alwaysOnTop, setAlwaysOnTop] = useState(true);
 
@@ -137,16 +141,37 @@ export function App() {
     void mediaApi.openMediaApp(sourceId).catch(() => {});
   }, []);
 
-  const showWings = hasMedia && isPlaying && !isExpanded;
-  const maxWingPx = Math.max(40, (windowWidth - notchWidth) / 2);
+  const handleOpenSettings = useCallback(() => {
+    void mediaApi.openSettingsWindow().catch(() => {});
+  }, []);
+
+  // Resolve active accent color from user preference: Album Art, App Brand, or Custom.
+  const activeAccent =
+    settings.colorMode === "brand"
+      ? { color: activeBrand.color, glow: activeBrand.glow }
+      : settings.colorMode === "custom"
+        ? { color: settings.customColor, glow: hexToGlow(settings.customColor) }
+        : { color: artAccent.color, glow: artAccent.glow };
+
+  const showWings = hasMedia && isPlaying && settings.reactiveLines && !isExpanded;
+  const shouldHideIdle = !hasMedia && settings.hideWhenIdle;
+  const fullWingBudget = Math.max(40, (windowWidth - notchWidth) / 2);
+  const maxWingPx = Math.max(40, fullWingBudget * (settings.wingReach / 100));
   // Match exact minibar border/line accent while playing so the shape shift reads as one surface.
-  const mainbarBorderColor = isPlaying ? artAccent.color : "rgba(255, 255, 255, 0.14)";
+  const mainbarBorderColor =
+    isPlaying && settings.reactiveLines
+      ? activeAccent.color
+      : "rgba(255, 255, 255, 0.14)";
   const collapsedScaleX = Math.max(0.18, Math.min(0.42, notchWidth / 396));
 
   return (
     <main className="relative w-screen h-screen bg-transparent overflow-hidden">
       {/* Collapsed minibar: wings smoothly retract to 0px into the notch before the mainbar unfolds */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
+      <div
+        className={`pointer-events-none absolute inset-x-0 top-0 flex justify-center transition-opacity duration-200 ${
+          shouldHideIdle ? "opacity-0" : "opacity-100"
+        }`}
+      >
         <div
           className={`relative flex items-start justify-center origin-top transition-all ${
             isExpanded
@@ -160,25 +185,34 @@ export function App() {
             active={showWings}
             level={wingLengthDrive}
             glowIntensity={glowIntensity}
-            color={artAccent.color}
-            glow={artAccent.glow}
+            color={activeAccent.color}
+            glow={activeAccent.glow}
             maxWingPx={maxWingPx}
+            thickness={settings.lineThickness}
           />
 
           <div
             ref={!isExpanded ? activeHitRef : undefined}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
+            onClick={() => {
+              if (settings.expandTrigger === "click" && hasMedia) {
+                openNow();
+              }
+            }}
             className={`shrink-0 flex items-start justify-center ${
-              isExpanded ? "pointer-events-none" : "pointer-events-auto"
-            }`}
+              isExpanded || shouldHideIdle
+                ? "pointer-events-none"
+                : "pointer-events-auto"
+            } ${settings.expandTrigger === "click" && hasMedia ? "cursor-pointer" : ""}`}
           >
             <CollapsedNotch
               hasMedia={hasMedia}
               showOutline={showWings}
-              outlineColor={artAccent.color}
-              outlineGlow={artAccent.glow}
+              outlineColor={activeAccent.color}
+              outlineGlow={activeAccent.glow}
               glowIntensity={glowIntensity}
+              thickness={settings.lineThickness}
               sessions={sessions}
               activeTrack={track}
               lockedSourceId={lockedSourceId}
@@ -191,9 +225,10 @@ export function App() {
             active={showWings}
             level={wingLengthDrive}
             glowIntensity={glowIntensity}
-            color={artAccent.color}
-            glow={artAccent.glow}
+            color={activeAccent.color}
+            glow={activeAccent.glow}
             maxWingPx={maxWingPx}
+            thickness={settings.lineThickness}
           />
         </div>
       </div>
@@ -227,6 +262,7 @@ export function App() {
             audioBands={audioBands}
             onSelectSource={handleSelectSource}
             onOpenApp={handleOpenApp}
+            onOpenSettings={handleOpenSettings}
             onTogglePin={handleTogglePin}
             onCollapse={collapseNow}
             onTogglePlay={() => void togglePlay()}

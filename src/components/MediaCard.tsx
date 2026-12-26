@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronLeft } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { AlbumDeck } from "./AlbumDeck";
 import { BottomControlStrip } from "./BottomControlStrip";
 import { LiveAppsView } from "./LiveAppsView";
@@ -7,10 +7,9 @@ import { PlaybackControls } from "./PlaybackControls";
 import { ProgressBar } from "./ProgressBar";
 import { SkeletonTrack } from "./SkeletonTrack";
 import { TrackInfoDisplay } from "./TrackInfoDisplay";
-import { UtilityButtons } from "./UtilityButtons";
 import type { AudioBands, SessionInfo, TrackInfo } from "../types/media";
 
-type MainbarView = "player" | "apps" | "settings";
+type MainbarView = "player" | "apps";
 
 interface MediaCardProps {
   track: TrackInfo | null;
@@ -24,6 +23,7 @@ interface MediaCardProps {
   audioBands: AudioBands;
   onSelectSource: (sourceId: string) => void;
   onOpenApp: (sourceId: string) => void;
+  onOpenSettings: () => void;
   onTogglePin: () => void;
   onCollapse: () => void;
   onTogglePlay: () => void;
@@ -40,7 +40,7 @@ interface MediaCardProps {
 /**
  * Slim flush top-edge mainbar (`396px` wide) that morphs smoothly from the
  * collapsed liquid notch using the matching line/border accent color and
- * includes a shimmering skeleton loader while metadata initializes.
+ * opens the standalone Settings window from its gear button.
  */
 export function MediaCard({
   track,
@@ -54,6 +54,7 @@ export function MediaCard({
   audioBands,
   onSelectSource,
   onOpenApp,
+  onOpenSettings,
   onTogglePin,
   onCollapse,
   onTogglePlay,
@@ -81,10 +82,6 @@ export function MediaCard({
       return () => window.clearTimeout(t);
     }
   }, [isExpanded, view, controlsOpen]);
-
-  const handleToggleSettings = () => {
-    setView((prev) => (prev === "settings" ? "player" : "settings"));
-  };
 
   const drawerArrow = (
     <button
@@ -115,8 +112,8 @@ export function MediaCard({
           "border-color 280ms ease, border-radius 280ms cubic-bezier(0.16, 1, 0.3, 1)",
       }}
     >
-      {view === "player" && (
-        showSkeleton ? (
+      {view === "player" &&
+        (showSkeleton ? (
           <div className={`drawer-stage ${isExpanded ? "is-open" : ""}`}>
             <SkeletonTrack />
           </div>
@@ -185,13 +182,12 @@ export function MediaCard({
                 onChangeVolume={onChangeVolume}
                 onToggleMute={onToggleMute}
                 onTogglePin={onTogglePin}
-                onOpenSettings={handleToggleSettings}
+                onOpenSettings={onOpenSettings}
                 onScrubChange={onScrubChange}
               />
             </div>
           </>
-        )
-      )}
+        ))}
 
       {view === "apps" && (
         <div className="h-[72px]">
@@ -204,38 +200,9 @@ export function MediaCard({
             onToggleLock={onSelectSource}
             onOpenApp={onOpenApp}
             onTogglePin={onTogglePin}
-            onOpenSettings={handleToggleSettings}
+            onOpenSettings={onOpenSettings}
             onCollapse={onCollapse}
           />
-        </div>
-      )}
-
-      {view === "settings" && (
-        <div className="h-[72px] w-full flex flex-col justify-between gap-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setView("player")}
-              className="inline-flex items-center gap-1 text-[10.5px] font-medium text-white/60 hover:text-white transition cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" strokeWidth={2.2} />
-              <span>Settings</span>
-            </button>
-
-            <UtilityButtons
-              alwaysOnTop={alwaysOnTop}
-              settingsActive
-              onTogglePin={onTogglePin}
-              onOpenSettings={handleToggleSettings}
-              onCollapse={onCollapse}
-            />
-          </div>
-
-          <div className="flex-1 flex items-center justify-center">
-            <span className="text-[11px] text-white/40">
-              Settings panel coming soon
-            </span>
-          </div>
         </div>
       )}
     </div>

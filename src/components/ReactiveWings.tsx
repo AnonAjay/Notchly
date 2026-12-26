@@ -13,13 +13,14 @@ interface ReactiveWingBarProps {
   glow: string;
   /** Available pixel width per side inside the capped 80% window. */
   maxWingPx: number;
+  /** User-configured line thickness in px (1, 1.5, 2, or 2.5). */
+  thickness: number;
   /** Which side of the center notch this straight wing attaches to. */
   side: "left" | "right";
 }
 
 const MIN_AUDIBLE_PX = 24;
 const SILENT_THRESHOLD = 0.025;
-const LINE_THICKNESS_PX = 1.5;
 
 /**
  * Sleek straight horizontal line flush at `y = 0` driven by real FFT bands:
@@ -34,6 +35,7 @@ export function ReactiveWingBar({
   color,
   glow,
   maxWingPx,
+  thickness,
   side,
 }: ReactiveWingBarProps) {
   const [unfolding, setUnfolding] = useState(false);
@@ -79,7 +81,7 @@ export function ReactiveWingBar({
         className={side === "left" ? "rounded-l-full" : "rounded-r-full"}
         style={{
           width: `${wingLength}px`,
-          height: `${LINE_THICKNESS_PX}px`,
+          height: `${thickness}px`,
           backgroundColor: color,
           boxShadow: hasSound ? `0 1px ${glowBlur}px ${glow}` : "none",
           transition: `${widthTransition}, box-shadow 140ms ease-out, background-color 280ms ease`,

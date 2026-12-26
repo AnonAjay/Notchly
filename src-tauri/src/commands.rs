@@ -155,3 +155,14 @@ pub async fn toggle_mute(state: State<'_, AppState>) -> Result<bool, String> {
     .await
     .map_err(|e| format!("Task join error: {e}"))?
 }
+
+#[tauri::command]
+pub async fn open_settings_window(app: AppHandle) -> Result<(), String> {
+    // Spawn on a helper thread? WebviewWindowBuilder works cleanly in async commands on Tauri v2.
+    window::open_settings(&app)
+}
+
+#[tauri::command]
+pub fn emit_settings_changed(app: AppHandle, settings: serde_json::Value) {
+    let _ = app.emit("settings-changed", settings);
+}

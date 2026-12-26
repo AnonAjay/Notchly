@@ -9,6 +9,7 @@ interface CollapsedNotchProps {
   outlineColor: string;
   outlineGlow: string;
   glowIntensity: number;
+  thickness: number;
   sessions: SessionInfo[];
   activeTrack: TrackInfo | null;
   lockedSourceId: string | null;
@@ -31,6 +32,7 @@ export function CollapsedNotch({
   outlineColor,
   outlineGlow,
   glowIntensity,
+  thickness,
   sessions,
   activeTrack,
   lockedSourceId,
@@ -59,7 +61,7 @@ export function CollapsedNotch({
   }
 
   const glowBlur = Math.round(4 + Math.min(Math.max(glowIntensity, 0), 1) * 10);
-  const paths = buildLiquidDipPaths(innerWidth, NOTCH_HEIGHT, NOTCH_FLARE, 1.5);
+  const paths = buildLiquidDipPaths(innerWidth, NOTCH_HEIGHT, NOTCH_FLARE, thickness);
   const strokeColor = showOutline ? outlineColor : PAUSED_STROKE;
 
   return (
@@ -92,7 +94,7 @@ export function CollapsedNotch({
           d={paths.stroke}
           fill="none"
           stroke={strokeColor}
-          strokeWidth="1.5"
+          strokeWidth={thickness}
           strokeLinecap="round"
           strokeLinejoin="round"
           style={{ transition: "stroke 220ms ease" }}

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import type {
   AudioBands,
   Hitbox,
@@ -7,6 +8,7 @@ import type {
   SourceMode,
   TrackInfo,
 } from "../types/media";
+import type { NowbarSettings } from "../types/settings";
 import { isTauriRuntime } from "../utils/isTauri";
 
 /**
@@ -87,6 +89,30 @@ export const mediaApi = {
   async toggleMute(): Promise<boolean> {
     if (!isTauriRuntime()) return false;
     return invoke<boolean>("toggle_mute");
+  },
+
+  async openSettingsWindow(): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await invoke("open_settings_window");
+  },
+
+  async emitSettingsChanged(settings: NowbarSettings): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await invoke("emit_settings_changed", { settings });
+  },
+
+  async closeCurrentWindow(): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await getCurrentWindow().close();
+  },
+
+  onSettingsChanged(
+    handler: (settings: NowbarSettings) => void
+  ): Promise<UnlistenFn | undefined> {
+    if (!isTauriRuntime()) return Promise.resolve(undefined);
+    return listen<NowbarSettings>("settings-changed", (event) => {
+      handler(event.payload);
+    });
   },
 
   onSourceModeChanged(

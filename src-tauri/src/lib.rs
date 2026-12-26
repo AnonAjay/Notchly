@@ -35,6 +35,8 @@ pub fn run() {
             commands::cycle_repeat,
             commands::set_volume,
             commands::toggle_mute,
+            commands::open_settings_window,
+            commands::emit_settings_changed,
         ])
         .run(tauri::generate_context!())
         .expect("error while running nowbar application");

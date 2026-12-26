@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaApi } from "../services/mediaApi";
+import type { ExpandTrigger } from "../types/settings";
 
 const COLLAPSE_DELAY_MS = 280;
 
 /**
- * Coordinates hover-to-expand and delayed auto-collapse using Rust's
- * global cursor hit-test events (immune to WebView click-through quirks),
- * while keeping the drawer open during progress-bar scrubbing.
+ * Coordinates expand and delayed auto-collapse using Rust's global cursor
+ * hit-test events (immune to WebView click-through quirks).
+ * Supports both `"hover"` and `"click"` trigger modes while keeping the drawer
+ * open during progress-bar or volume scrubbing.
  */
-export function useNotchHover(enabled: boolean) {
+export function useNotchHover(enabled: boolean, trigger: ExpandTrigger = "hover") {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isScrubbing, setIsScrubbing] = useState(false);
   const isHoveredRef = useRef(false);
@@ -33,14 +35,14 @@ export function useNotchHover(enabled: boolean) {
   const setHovered = useCallback(
     (inside: boolean) => {
       isHoveredRef.current = inside;
-      if (inside && enabled) {
+      if (inside && enabled && trigger === "hover") {
         clearCloseTimer();
         setIsExpanded(true);
       } else if (!inside && !isScrubbing) {
         scheduleCollapse();
       }
     },
-    [clearCloseTimer, enabled, isScrubbing, scheduleCollapse]
+    [clearCloseTimer, enabled, isScrubbing, scheduleCollapse, trigger]
   );
 
   useEffect(() => {
@@ -72,6 +74,12 @@ export function useNotchHover(enabled: boolean) {
     }
   }, [isExpanded, isScrubbing, scheduleCollapse]);
 
+  const openNow = useCallback(() => {
+    if (!enabled) return;
+    clearCloseTimer();
+    setIsExpanded(true);
+  }, [clearCloseTimer, enabled]);
+
   const collapseNow = useCallback(() => {
     clearCloseTimer();
     isHoveredRef.current = false;
@@ -82,6 +90,7 @@ export function useNotchHover(enabled: boolean) {
     isExpanded,
     setHovered,
     setIsScrubbing,
+    openNow,
     collapseNow,
   };
 }

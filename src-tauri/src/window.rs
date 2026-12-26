@@ -1,9 +1,16 @@
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow, WindowEvent};
+use tauri::{
+    AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder, WindowEvent,
+};
 
-const OVERLAY_HEIGHT_LOGICAL: f64 = 140.0;
+const OVERLAY_HEIGHT_LOGICAL: f64 = 136.0;
 const MAX_WIDTH_FRACTION: f64 = 0.80;
 const EDGE_RESERVE_LOGICAL_PX: f64 = 320.0;
 const MIN_WIDTH_LOGICAL_PX: f64 = 360.0;
+
+const SETTINGS_LABEL: &str = "settings";
+const SETTINGS_WIDTH: f64 = 580.0;
+const SETTINGS_HEIGHT: f64 = 430.0;
 
 /// Computes the capped overlay span so wings never overlap `- □ ×` or macOS traffic lights:
 /// `min(80% of monitor width, monitor width - 320px)`.
@@ -69,6 +76,32 @@ pub fn apply_to_main(app: &AppHandle, always_on_top: bool) {
     if let Some(window) = app.get_webview_window("main") {
         enforce_overlay_state(&window, always_on_top);
     }
+}
+
+/// Opens or focuses the standalone frameless Settings window without disturbing the overlay.
+pub fn open_settings(app: &AppHandle) -> Result<(), String> {
+    if let Some(existing) = app.get_webview_window(SETTINGS_LABEL) {
+        let _ = existing.show();
+        let _ = existing.set_focus();
+        return Ok(());
+    }
+
+    WebviewWindowBuilder::new(
+        app,
+        SETTINGS_LABEL,
+        WebviewUrl::App("index.html?view=settings".into()),
+    )
+    .title("nowbar Settings")
+    .inner_size(SETTINGS_WIDTH, SETTINGS_HEIGHT)
+    .decorations(false)
+    .transparent(true)
+    .shadow(false)
+    .resizable(false)
+    .center()
+    .build()
+    .map_err(|e| format!("Failed to open settings window: {e}"))?;
+
+    Ok(())
 }
 
 /// Positions the main window on startup and keeps it locked to top-center
