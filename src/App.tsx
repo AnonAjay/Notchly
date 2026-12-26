@@ -32,8 +32,8 @@ export function App() {
   const hasMedia = Boolean(track) || sessions.length > 0;
   const isPlaying = track?.is_playing ?? false;
   const audioBands = useAudioLevel(isPlaying);
-  const wingLengthDrive = Math.min(1, audioBands.bass * 0.68 + audioBands.mid * 0.32);
-  const glowIntensity = Math.min(1, audioBands.mid * 0.72 + audioBands.high * 0.28);
+  const wingLengthDrive = audioBands.level;
+  const glowIntensity = audioBands.level;
   const { isExpanded, setHovered, setIsScrubbing, collapseNow } = useNotchHover(hasMedia);
 
   const [alwaysOnTop, setAlwaysOnTop] = useState(true);

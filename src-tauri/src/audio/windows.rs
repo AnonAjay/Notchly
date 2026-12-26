@@ -1,4 +1,4 @@
-use super::analyzer::{AudioBands, SpectrumAnalyzer};
+use super::analyzer::{AudioBands, LevelAnalyzer};
 use std::thread;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
@@ -70,7 +70,6 @@ unsafe fn run_capture_session(app: &AppHandle) -> windows::core::Result<()> {
     let audio_client: IAudioClient = device.Activate(CLSCTX_ALL, None)?;
 
     let mix_fmt = audio_client.GetMixFormat()?;
-    let sample_rate = (*mix_fmt).nSamplesPerSec;
     let channels = (*mix_fmt).nChannels.max(1) as usize;
     let block_align = (*mix_fmt).nBlockAlign as usize;
     let sample_kind = detect_sample_kind(mix_fmt);
@@ -89,13 +88,8 @@ unsafe fn run_capture_session(app: &AppHandle) -> windows::core::Result<()> {
     let capture_client: IAudioCaptureClient = audio_client.GetService()?;
     audio_client.Start()?;
 
-    let mut analyzer = SpectrumAnalyzer::new(sample_rate);
-    let mut last_emitted = AudioBands {
-        bass: -1.0,
-        mid: -1.0,
-        high: -1.0,
-        level: -1.0,
-    };
+    let mut analyzer = LevelAnalyzer::new();
+    let mut last_emitted = AudioBands::from_level(-1.0);
 
     loop {
         let mut saw_audio = false;
@@ -172,7 +166,7 @@ unsafe fn run_capture_session(app: &AppHandle) -> windows::core::Result<()> {
 
 pub fn start_emitter(app: AppHandle) {
     thread::Builder::new()
-        .name("nowbar-wasapi-fft".to_string())
+        .name("nowbar-wasapi-level".to_string())
         .spawn(move || unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
             loop {

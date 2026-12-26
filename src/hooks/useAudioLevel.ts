@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { mediaApi } from "../services/mediaApi";
 import type { AudioBands } from "../types/media";
 
-const REAL_SIGNAL_TIMEOUT_MS = 900;
+const FALLBACK_DELAY_MS = 1200;
 const FALLBACK_TICK_MS = 60;
 
 const SILENT_BANDS: AudioBands = { bass: 0, mid: 0, high: 0, level: 0 };
@@ -13,18 +13,20 @@ function clamp01(v: number): number {
 
 /**
  * Provides real-time normalized FFT frequency bands (`bass`, `mid`, `high`, `level`).
- * Uses Windows WASAPI loopback + Hann-window FFT when available, and gracefully falls
- * back to a smooth rhythmic envelope on macOS / browser preview while playing.
+ * Once a real backend `audio-bands` event is observed (Windows WASAPI loopback),
+ * the macOS/browser rhythmic fallback is permanently disabled so silence never
+ * causes phantom wing movement.
  */
 export function useAudioLevel(isPlaying: boolean): AudioBands {
   const [bands, setBands] = useState<AudioBands>(SILENT_BANDS);
-  const lastRealEventRef = useRef<number>(0);
+  const hasRealBackendRef = useRef<boolean>(false);
+  const mountedAtRef = useRef<number>(performance.now());
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;
     void mediaApi
       .onAudioBands((raw) => {
-        lastRealEventRef.current = performance.now();
+        hasRealBackendRef.current = true;
         setBands({
           bass: clamp01(raw.bass),
           mid: clamp01(raw.mid),
@@ -43,15 +45,17 @@ export function useAudioLevel(isPlaying: boolean): AudioBands {
 
   useEffect(() => {
     if (!isPlaying) {
-      if (performance.now() - lastRealEventRef.current > REAL_SIGNAL_TIMEOUT_MS) {
-        setBands(SILENT_BANDS);
-      }
+      setBands(SILENT_BANDS);
       return;
     }
 
+    // Fallback rhythmic pulse only for environments without a real loopback emitter (macOS / browser).
     let phase = 0;
     const timer = window.setInterval(() => {
-      if (performance.now() - lastRealEventRef.current < REAL_SIGNAL_TIMEOUT_MS) {
+      if (
+        hasRealBackendRef.current ||
+        performance.now() - mountedAtRef.current < FALLBACK_DELAY_MS
+      ) {
         return;
       }
       phase += 0.22;
@@ -59,10 +63,10 @@ export function useAudioLevel(isPlaying: boolean): AudioBands {
       const vocal = 0.5 + 0.5 * Math.sin(phase * 0.47 + 0.8);
       const air = 0.5 + 0.5 * Math.sin(phase * 1.9 + 2.1);
 
-      const bass = clamp01(0.16 + kick * 0.62);
-      const mid = clamp01(0.18 + vocal * 0.46);
-      const high = clamp01(0.12 + air * 0.38);
-      const level = clamp01(bass * 0.62 + mid * 0.3 + high * 0.08);
+      const bass = clamp01(0.14 + kick * 0.55);
+      const mid = clamp01(0.22 + vocal * 0.48);
+      const high = clamp01(0.12 + air * 0.36);
+      const level = clamp01(mid * 0.5 + bass * 0.34 + high * 0.16);
       setBands({ bass, mid, high, level });
     }, FALLBACK_TICK_MS);
 
