@@ -232,3 +232,17 @@ pub fn send_control(mode: &SourceMode, action: ControlAction) -> Result<bool, St
     run_osascript(&script)?;
     Ok(true)
 }
+
+pub fn open_app(source_id: &str) -> Result<bool, String> {
+    let app_name = match source_id.trim().to_lowercase().as_str() {
+        "spotify" => "Spotify",
+        "music" | "apple music" | "applemusic" => "Music",
+        _ => return Ok(false),
+    };
+
+    Command::new("open")
+        .args(["-a", app_name])
+        .spawn()
+        .map_err(|e| format!("Failed to open {app_name}: {e}"))?;
+    Ok(true)
+}

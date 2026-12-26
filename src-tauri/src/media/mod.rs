@@ -29,3 +29,7 @@ pub fn get_sessions() -> Result<Vec<SessionInfo>, String> {
 pub fn send_control(mode: &SourceMode, action: ControlAction) -> Result<bool, String> {
     platform::send_control(mode, action)
 }
+
+pub fn open_app(source_id: &str) -> Result<bool, String> {
+    platform::open_app(source_id)
+}

@@ -1,6 +1,7 @@
 use super::app_names::{friendly_app_name, is_browser, is_dedicated_music_player};
 use super::types::{ControlAction, SessionInfo, SourceMode, TrackInfo};
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
+use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 use windows::core::Interface;
 use windows::Media::Control::{
@@ -307,4 +308,40 @@ pub fn send_control(mode: &SourceMode, action: ControlAction) -> Result<bool, St
     };
 
     Ok(ok)
+}
+
+/// Brings a known media application to the foreground or launches it safely via Windows shell.
+pub fn open_app(source_id: &str) -> Result<bool, String> {
+    let trimmed = source_id.trim();
+    if trimmed.is_empty() {
+        return Ok(false);
+    }
+
+    let lower = trimmed.to_lowercase();
+    let target = if trimmed.contains('!') {
+        // UWP / MSIX AppUserModelId works directly with shell:AppsFolder.
+        format!(r"shell:AppsFolder\{trimmed}")
+    } else if lower.contains("spotify") {
+        "spotify:".to_string()
+    } else if lower.contains("applemusic") || lower.contains("zunemusic") {
+        "mswindowsmusic:".to_string()
+    } else if lower.contains("brave") {
+        "brave.exe".to_string()
+    } else if lower.contains("chrome") {
+        "chrome.exe".to_string()
+    } else if lower.contains("msedge") || lower.contains("microsoft.edge") {
+        "msedge.exe".to_string()
+    } else if lower.contains("firefox") {
+        "firefox.exe".to_string()
+    } else if lower.contains("vlc") {
+        "vlc.exe".to_string()
+    } else {
+        format!(r"shell:AppsFolder\{trimmed}")
+    };
+
+    Command::new("explorer.exe")
+        .arg(target)
+        .spawn()
+        .map_err(|e| format!("Failed to open app: {e}"))?;
+    Ok(true)
 }

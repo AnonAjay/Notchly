@@ -111,3 +111,11 @@ body,
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Clean horizontal overflow for 3+ apps inside LiveAppsView */
+.overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
+.overflow-x-auto {
+  scrollbar-width: none;
+}

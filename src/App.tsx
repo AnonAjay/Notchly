@@ -128,6 +128,10 @@ export function App() {
     void mediaApi.toggleAlwaysOnTop().then(setAlwaysOnTop).catch(() => {});
   }, []);
 
+  const handleOpenApp = useCallback((sourceId: string) => {
+    void mediaApi.openMediaApp(sourceId).catch(() => {});
+  }, []);
+
   const showWings = hasMedia && isPlaying && !isExpanded;
   const maxWingPx = Math.max(40, (windowWidth - notchWidth) / 2);
 
@@ -206,6 +210,7 @@ export function App() {
             isExpanded={isExpanded}
             audioBands={audioBands}
             onSelectSource={handleSelectSource}
+            onOpenApp={handleOpenApp}
             onTogglePin={handleTogglePin}
             onCollapse={collapseNow}
             onTogglePlay={() => void togglePlay()}

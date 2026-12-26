@@ -46,19 +46,25 @@ interface AppBrandIconProps {
   kind: BrandKind;
   color: string;
   active: boolean;
+  className?: string;
 }
 
 /**
  * Renders the local vector logo from `src/assets/logos/` via CSS mask so every
  * icon tints cleanly in brand color when active and neutral muted when inactive.
  */
-export function AppBrandIcon({ kind, color, active }: AppBrandIconProps) {
+export function AppBrandIcon({
+  kind,
+  color,
+  active,
+  className = "w-3 h-3",
+}: AppBrandIconProps) {
   const url = LOGO_URLS[kind];
 
   if (!url) {
     return (
       <Music2
-        className="w-3 h-3 shrink-0 transition-colors duration-200"
+        className={`${className} shrink-0 transition-colors duration-200`}
         style={active ? { color } : undefined}
         strokeWidth={2.1}
       />
@@ -69,7 +75,7 @@ export function AppBrandIcon({ kind, color, active }: AppBrandIconProps) {
     <span
       role="img"
       aria-label={kind}
-      className="block w-3 h-3 shrink-0 transition-colors duration-200"
+      className={`block ${className} shrink-0 transition-colors duration-200`}
       style={{
         backgroundColor: active ? color : "currentColor",
         WebkitMaskImage: `url("${url}")`,

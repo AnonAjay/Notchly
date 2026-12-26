@@ -16,7 +16,7 @@
         "label": "main",
         "title": "nowbar",
         "width": 800,
-        "height": 138,
+        "height": 108,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,

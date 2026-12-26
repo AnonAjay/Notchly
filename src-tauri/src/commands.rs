@@ -110,3 +110,8 @@ pub fn toggle_always_on_top(app: AppHandle, state: State<'_, AppState>) -> bool 
     tray::refresh_menu(&app);
     next
 }
+
+#[tauri::command]
+pub fn open_media_app(source_id: String) -> Result<bool, String> {
+    media::open_app(&source_id)
+}

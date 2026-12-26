@@ -11,3 +11,7 @@ pub fn get_track(_mode: &SourceMode) -> Result<Option<TrackInfo>, String> {
 pub fn send_control(_mode: &SourceMode, _action: ControlAction) -> Result<bool, String> {
     Ok(false)
 }
+
+pub fn open_app(_source_id: &str) -> Result<bool, String> {
+    Ok(false)
+}

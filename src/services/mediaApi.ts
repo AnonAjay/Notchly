@@ -64,6 +64,11 @@ export const mediaApi = {
     return invoke<boolean>("toggle_always_on_top");
   },
 
+  async openMediaApp(sourceId: string): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    return invoke<boolean>("open_media_app", { sourceId });
+  },
+
   onSourceModeChanged(
     handler: (mode: SourceMode) => void
   ): Promise<UnlistenFn | undefined> {
